@@ -78,8 +78,7 @@ export function criarListaMailchimp({ chave, lista, buscar = fetch, tempoMaximoM
       if (!resposta.ok) return falha(resposta);
 
       const { status } = (await resposta.json()) as Membro;
-      console.info(`Mailchimp aceitou a inscrição de origem ${pessoa.origem} com status ${status}.`);
-      let situacao: SituacaoNaLista = status === "subscribed" ? "ja-na-lista" : "inscrita";
+      let situacao: SituacaoNaLista = "inscrita";
       if (status === "pending") {
         // Pediu quando a inscrição ainda exigia confirmação e não confirmou: o novo pedido vale como aceite.
         const confirma = await pedir(hash, "PATCH", { status: "subscribed" });
@@ -94,6 +93,8 @@ export function criarListaMailchimp({ chave, lista, buscar = fetch, tempoMaximoM
         if (!volta.ok) return falha(volta);
         situacao = "pendente";
       }
+
+      console.info(`Mailchimp aceitou a inscrição de origem ${pessoa.origem}: status recebido ${status}, situação final ${situacao}.`);
 
       const marcar = await pedir(`${hash}/tags`, "POST", { tags: etiquetasDe(pessoa).map((name) => ({ name, status: "active" })) });
       if (!marcar.ok) console.warn(`Mailchimp não aplicou as etiquetas (status ${marcar.status}).`);

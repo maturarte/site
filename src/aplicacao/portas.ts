@@ -14,10 +14,10 @@ export type PessoaNaLista = {
 };
 
 /**
- * "inscrita": entrou na lista agora. "ja-na-lista": já estava inscrita.
+ * "inscrita": está na lista (nova ou que já estava; o Mailchimp responde igual nos dois casos).
  * "pendente": tinha saído da lista e precisa confirmar pelo e-mail para voltar.
  */
-export type SituacaoNaLista = "inscrita" | "ja-na-lista" | "pendente";
+export type SituacaoNaLista = "inscrita" | "pendente";
 
 export interface ListaDeContatos {
   inscrever(pessoa: PessoaNaLista): Promise<SituacaoNaLista>;

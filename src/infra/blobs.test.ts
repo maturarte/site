@@ -1,7 +1,7 @@
 import type { Store } from "@netlify/blobs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ContadorDiario } from "../aplicacao/portas";
-import { buscarComRegistro, contadorEmBlobs, contadorTolerante, leiturasEmBlobs, situacaoDoBlobs } from "./blobs";
+import { buscarComRegistro, contadorEmBlobs, contadorTolerante, fetchForaDoCacheDoNext, leiturasEmBlobs, situacaoDoBlobs } from "./blobs";
 import { comPrazo } from "./prazo";
 
 /** Loja falsa com ETag, para testar a escrita condicional. */
@@ -105,6 +105,41 @@ describe("prazo", () => {
 
   it("rejeita com a descrição quando estoura", async () => {
     await expect(comPrazo(new Promise(() => {}), 10, "Teste")).rejects.toThrow("Teste: sem resposta em 10 ms.");
+  });
+});
+
+describe("fetch do Blobs fora do cache do Next", () => {
+  it("usa o fetch original do Next e marca o pedido como interno", async () => {
+    const original = vi.fn(async () => new Response("{}"));
+    const doNext = Object.assign(vi.fn(async () => new Response("errado")), { _nextOriginalFetch: original });
+    await fetchForaDoCacheDoNext(doNext as unknown as typeof fetch)("https://blobs.exemplo/chave", { method: "PUT" });
+    expect(doNext).not.toHaveBeenCalled();
+    expect(original).toHaveBeenCalledWith("https://blobs.exemplo/chave", { method: "PUT", signal: expect.any(AbortSignal), next: { internal: true } });
+  });
+
+  it("fora do Next, usa o fetch que houver", async () => {
+    const comum = vi.fn(async () => new Response("{}"));
+    await fetchForaDoCacheDoNext(comum as unknown as typeof fetch)("https://blobs.exemplo/chave");
+    expect(comum).toHaveBeenCalledWith("https://blobs.exemplo/chave", { signal: expect.any(AbortSignal), next: { internal: true } });
+  });
+
+  it("com o fetch do Next, descartar um 404 termina (sem o sinal, travaria)", async () => {
+    // Mesmo código que o Next usa no servidor para duplicar respostas de GET.
+    const { createDedupeFetch } = await import("next/dist/server/lib/dedupe-fetch");
+    const doNext = createDedupeFetch(async () => new Response("não existe", { status: 404 })) as typeof fetch;
+    const descartar = async (r: Response) => {
+      const fim = await Promise.race([r.body!.cancel().then(() => "descartou"), new Promise((ok) => setTimeout(() => ok("travou"), 300))]);
+      return fim;
+    };
+    expect(await descartar(await doNext("https://blobs.exemplo/chave", { method: "GET" }))).toBe("travou");
+    expect(await descartar(await fetchForaDoCacheDoNext(doNext)("https://blobs.exemplo/chave", { method: "GET" }))).toBe("descartou");
+  });
+
+  it("mantém o sinal de quem chamou", async () => {
+    const comum = vi.fn(async () => new Response("{}"));
+    const sinal = new AbortController().signal;
+    await fetchForaDoCacheDoNext(comum as unknown as typeof fetch)("https://blobs.exemplo/chave", { signal: sinal });
+    expect(comum).toHaveBeenCalledWith("https://blobs.exemplo/chave", { signal: sinal, next: { internal: true } });
   });
 });
 

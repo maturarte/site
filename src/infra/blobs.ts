@@ -7,6 +7,21 @@ import { comPrazo } from "./prazo";
 /** Respostas esperadas do Blobs: chave inexistente e escrita condicional recusada. */
 const RESPOSTAS_ESPERADAS = new Set([404, 412]);
 
+type FetchDoNext = typeof fetch & { _nextOriginalFetch?: typeof fetch };
+
+/**
+ * O Next troca o fetch global. Num GET sem sinal de cancelamento, ele duplica o corpo da resposta (tee) e guarda
+ * uma das cópias. O cliente do Blobs descarta o corpo de um 404 com body.cancel(), que só termina quando as duas
+ * cópias são canceladas: a outra fica com o Next, e o pedido não termina nunca.
+ * Por isso o Blobs usa o fetch original do Next, com o pedido marcado como interno (fora do cache de dados, como faz
+ * o adaptador da Netlify) e sempre com um sinal de prazo, que faz o Next entregar a resposta sem cópia.
+ */
+export function fetchForaDoCacheDoNext(global: FetchDoNext = globalThis.fetch, prazoMs = 5000): typeof fetch {
+  const original = global._nextOriginalFetch ?? global;
+  return (entrada, opcoes) =>
+    original(entrada, { ...opcoes, signal: opcoes?.signal ?? AbortSignal.timeout(prazoMs), next: { internal: true } } as RequestInit);
+}
+
 /** Pedidos ao Blobs nesta instância: quantos começaram e quantos ainda esperam resposta. */
 const andamento = { iniciados: 0, abertos: 0 };
 
@@ -53,7 +68,7 @@ export function buscarComRegistro(buscar: typeof fetch = fetch, lento = 1500): t
  */
 export function lojaDoContexto(base: string, consistencia: "strong" | "eventual" = "strong"): Store | null {
   try {
-    return getStore({ name: nomeDaLoja(base), consistency: consistencia, fetch: buscarComRegistro() });
+    return getStore({ name: nomeDaLoja(base), consistency: consistencia, fetch: buscarComRegistro(fetchForaDoCacheDoNext()) });
   } catch (erro) {
     console.info(`Netlify Blobs indisponível neste ambiente (${erro instanceof Error ? erro.name : "erro"}); usando a memória.`);
     return null;

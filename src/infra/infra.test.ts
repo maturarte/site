@@ -21,7 +21,7 @@ describe("Mailchimp", () => {
   it("inscreve direto, no centro de dados da chave", async () => {
     const { buscar, pedidos } = respostas({ status: 200, corpo: { status: "subscribed" } });
     const lista = criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar });
-    expect(await lista.inscrever(pessoa)).toBe("ja-na-lista");
+    expect(await lista.inscrever(pessoa)).toBe("inscrita");
     expect(pedidos[0]).toMatchObject({
       url: `https://us21.api.mailchimp.com/3.0/lists/abc123/members/${hashDoEmail("ana@email.com")}`,
       metodo: "PUT",
@@ -45,9 +45,9 @@ describe("Mailchimp", () => {
     aviso.mockRestore();
   });
 
-  it("quem já está inscrito continua como está", async () => {
+  it("quem já está inscrito continua inscrito", async () => {
     const { buscar } = respostas({ status: 200, corpo: { status: "subscribed" } });
-    expect(await criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar }).inscrever(pessoa)).toBe("ja-na-lista");
+    expect(await criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar }).inscrever(pessoa)).toBe("inscrita");
   });
 
   it("quem saiu e pediu de novo recebe outra confirmação", async () => {
@@ -58,7 +58,7 @@ describe("Mailchimp", () => {
 
   it("sem os campos extras na audiência, guarda ao menos o nome", async () => {
     const { buscar, pedidos } = respostas({ status: 400, corpo: { title: "Invalid Resource" } }, { status: 200, corpo: { status: "subscribed" } });
-    expect(await criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar }).inscrever(pessoa)).toBe("ja-na-lista");
+    expect(await criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar }).inscrever(pessoa)).toBe("inscrita");
     expect(pedidos[1]?.corpo).toMatchObject({ merge_fields: { FNAME: "Ana" } });
     expect((pedidos[1]?.corpo as { merge_fields: object }).merge_fields).not.toHaveProperty("WHATS");
   });
