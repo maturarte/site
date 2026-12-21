@@ -21,8 +21,8 @@
 [functions]
   node_bundler = "esbuild"
 
-# Regra geral de limite (300 pedidos por minuto por IP no site todo), a conferir na primeira prévia,
-# porque ainda não sabemos se convive com as rotas do Next. Por enquanto fica desligada.
+# Limite geral opcional: 300 pedidos por minuto por IP no site todo. Desativado por padrão;
+# ao ativar, validar em uma prévia que as rotas do Next continuam respondendo (docs/implantacao.md).
 # [[redirects]]
 #   from = "/*"
 #   to = "/:splat"
