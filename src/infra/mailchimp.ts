@@ -77,6 +77,7 @@ export function criarListaMailchimp({ chave, lista, buscar = fetch, tempoMaximoM
       if (!resposta.ok) return falha(resposta);
 
       const { status } = (await resposta.json()) as Membro;
+      console.info(`Mailchimp aceitou a inscrição de origem ${pessoa.origem} com status ${status}.`);
       let situacao: SituacaoNaLista = status === "subscribed" ? "ja-na-lista" : "pendente";
       // Quem saiu da lista e pediu de novo recebe outra confirmação.
       if (status === "unsubscribed") {
