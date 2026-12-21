@@ -7,29 +7,55 @@ import { comPrazo } from "./prazo";
 /** Respostas esperadas do Blobs: chave inexistente e escrita condicional recusada. */
 const RESPOSTAS_ESPERADAS = new Set([404, 412]);
 
+/** Pedidos ao Blobs nesta instância: quantos começaram e quantos ainda esperam resposta. */
+const andamento = { iniciados: 0, abertos: 0 };
+
+export function situacaoDoBlobs(): string {
+  return `pedidos ao Blobs nesta instância: ${andamento.iniciados} iniciados, ${andamento.abertos} sem resposta`;
+}
+
+const hostDe = (entrada: Parameters<typeof fetch>[0]) => {
+  try {
+    return new URL(entrada instanceof Request ? entrada.url : String(entrada)).host;
+  } catch {
+    return "endereço inválido";
+  }
+};
+
 /**
- * Registra no log as falhas do Blobs (método e status, nunca o endereço, que leva credenciais).
+ * Registra no log as falhas e as demoras do Blobs: método, status, tempo e host, nunca o endereço completo nem o token.
  * O cliente do Blobs repete pedidos com erro em silêncio; sem isso, a causa não aparece.
  */
-export function buscarComRegistro(buscar: typeof fetch = fetch): typeof fetch {
+export function buscarComRegistro(buscar: typeof fetch = fetch, lento = 1500): typeof fetch {
   return async (entrada, opcoes) => {
     const metodo = opcoes?.method ?? "GET";
+    const inicio = Date.now();
+    andamento.iniciados++;
+    andamento.abertos++;
     try {
       const resposta = await buscar(entrada, opcoes);
-      if (!resposta.ok && !RESPOSTAS_ESPERADAS.has(resposta.status)) console.warn(`Netlify Blobs respondeu ${resposta.status} (${metodo}).`);
+      const ms = Date.now() - inicio;
+      if (!resposta.ok && !RESPOSTAS_ESPERADAS.has(resposta.status)) console.warn(`Netlify Blobs respondeu ${resposta.status} (${metodo}, ${hostDe(entrada)}, ${ms} ms).`);
+      else if (ms > lento) console.warn(`Netlify Blobs demorou ${ms} ms (${metodo} ${resposta.status}, ${hostDe(entrada)}).`);
       return resposta;
     } catch (erro) {
-      console.warn(`Netlify Blobs não respondeu (${metodo}): ${erro instanceof Error ? erro.message : "erro desconhecido"}.`);
+      console.warn(`Netlify Blobs não respondeu (${metodo}, ${hostDe(entrada)}, ${Date.now() - inicio} ms): ${erro instanceof Error ? erro.message : "erro desconhecido"}.`);
       throw erro;
+    } finally {
+      andamento.abertos--;
     }
   };
 }
 
-/** A loja do contexto atual, ou null fora da Netlify. */
-export function lojaDoContexto(base: string): Store | null {
+/**
+ * A loja do contexto atual, ou null fora da Netlify.
+ * "strong" lê sempre a versão mais nova (o contador precisa); "eventual" pode atrasar alguns segundos e passa pelo cache da borda.
+ */
+export function lojaDoContexto(base: string, consistencia: "strong" | "eventual" = "strong"): Store | null {
   try {
-    return getStore({ name: nomeDaLoja(base), consistency: "strong", fetch: buscarComRegistro() });
-  } catch {
+    return getStore({ name: nomeDaLoja(base), consistency: consistencia, fetch: buscarComRegistro() });
+  } catch (erro) {
+    console.info(`Netlify Blobs indisponível neste ambiente (${erro instanceof Error ? erro.name : "erro"}); usando a memória.`);
     return null;
   }
 }
@@ -55,7 +81,7 @@ export function contadorEmBlobs(loja: Store, tentativas = 5): ContadorDiario {
 
 /**
  * Se o contador falhar ou não responder no prazo, a inscrição segue sem ele e o log registra o motivo.
- * Continuam valendo o limite por IP na borda, a isca para robôs e a confirmação dupla do Mailchimp.
+ * Continuam valendo o limite por IP na borda, a conferência de origem do pedido e a isca para robôs.
  */
 export function contadorTolerante(contador: ContadorDiario, prazoMs = 3000): ContadorDiario {
   return {
@@ -63,7 +89,7 @@ export function contadorTolerante(contador: ContadorDiario, prazoMs = 3000): Con
       try {
         return await comPrazo(contador.somar(chave, dia), prazoMs, "Contador diário");
       } catch (erro) {
-        console.error(`Contador diário indisponível; a inscrição segue sem ele. ${erro instanceof Error ? erro.message : ""}`.trim());
+        console.error(`Contador diário indisponível; a inscrição segue sem ele. ${erro instanceof Error ? erro.message : ""} (${situacaoDoBlobs()})`);
         return 0;
       }
     },
@@ -76,7 +102,7 @@ const CHAVE_DAS_LEITURAS = "lista";
 export function leiturasEmBlobs(loja: Store): RepositorioDeLeituras {
   return {
     async todas(): Promise<Leitura[]> {
-      const guardadas: unknown = await loja.get(CHAVE_DAS_LEITURAS, { type: "json", consistency: "strong" });
+      const guardadas: unknown = await loja.get(CHAVE_DAS_LEITURAS, { type: "json" });
       if (!Array.isArray(guardadas)) return [];
       return guardadas.flatMap((item) => {
         const lido = esquemaLeitura.safeParse(item);

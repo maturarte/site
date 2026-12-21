@@ -9,7 +9,7 @@ function montar(limiteDiario = 5) {
   const lista: ListaDeContatos = {
     inscrever: vi.fn(async (p: PessoaNaLista) => {
       inscritos.push(p);
-      return "pendente" as const;
+      return "inscrita" as const;
     }),
   };
   const contagem = new Map<string, number>();
@@ -43,7 +43,7 @@ describe("registrar contato", () => {
 
   it("quem marcou vai, com os dados que a lista usa", async () => {
     const { deps, inscritos } = montar();
-    expect(await registrarContato(deps, { ...contato, avisos: "sim" })).toEqual({ situacao: "pendente" });
+    expect(await registrarContato(deps, { ...contato, avisos: "sim" })).toEqual({ situacao: "inscrita" });
     expect(inscritos).toEqual([
       { email: "joana@empresa.com.br", nome: "Joana Prado", origem: "contato", perfil: "parceiro", whatsapp: "551134567890", cidade: "São Paulo, SP", faixa: "50 a 59" },
     ]);
@@ -65,7 +65,7 @@ describe("registrar contato", () => {
 });
 
 describe("newsletter", () => {
-  it("inscreve com confirmação", async () => {
+  it("inscreve quem autorizou", async () => {
     const { deps, inscritos } = montar();
     expect(await inscreverNaNewsletter(deps, { nome: "Ana", email: "ana@email.com", aceite: true })).toEqual({ ok: true });
     expect(inscritos[0]).toEqual({ email: "ana@email.com", nome: "Ana", origem: "newsletter" });

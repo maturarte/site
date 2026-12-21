@@ -11,7 +11,7 @@ Site institucional da Maturarte, iniciativa que apoia pessoas com mais de 50 ano
 | Estilos | CSS Modules com os tokens da marca, sem framework de CSS |
 | Validação | Zod 4, em todas as entradas |
 | Hospedagem | Netlify: Forms, Functions, Edge Functions e Blobs |
-| E-mail | Mailchimp, com confirmação dupla |
+| E-mail | Mailchimp, com inscrição direta de quem autoriza |
 | Testes | Vitest (unidade), Playwright e axe (ponta a ponta e acessibilidade) |
 
 ## Requisitos
@@ -58,8 +58,7 @@ src/
     fontes/       fontes locais e respectivas licenças
   app/            rotas do Next: páginas, API da newsletter, sitemap e robots
 netlify/
-  functions/      processamento dos envios do formulário de contato
-  edge-functions/ limite de pedidos por IP na API da newsletter
+  edge-functions/ limite de pedidos por IP nas rotas da API
 public/           arquivos estáticos e declaração do formulário para o Netlify Forms
 testes/e2e/       testes de ponta a ponta
 docs/             arquitetura e implantação

@@ -7,7 +7,7 @@ import css from "./Newsletter.module.css";
 type Problema = { campo: "nome" | "email" | "ok"; texto: string };
 
 const RESPOSTAS = {
-  enviado: "Quase lá. Enviamos um e-mail para você confirmar a inscrição.",
+  enviado: "Pronto, você está na lista. As novidades da Maturarte chegam no seu e-mail.",
   limite: "Hoje chegaram mais pedidos do que conseguimos receber. Tente de novo amanhã, por favor.",
   falha: "Não conseguimos inscrever você agora. Confira a conexão e tente de novo em instantes.",
 } as const;

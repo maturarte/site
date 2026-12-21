@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { lerContato } from "./contato";
+import { lerContato, VAZIO_NO_ENVIO } from "./contato";
 import { emailValido } from "./email";
 import { mensagemDaFrase, montarFrase, preposicao } from "./frase";
 import { faixaDaIdade, idadeNoIntervalo } from "./idade";
 import { capaAceita, linkDoSubstackDaMaturarte, visiveisEmOrdem, type Leitura } from "./leitura";
+import { formatarCnpj } from "./cnpj";
 import { esquemaInscricao } from "./newsletter";
-import { ehPerfil } from "./perfil";
+import { ehPerfil, PERFIL_POR_EXTENSO, PERFIS, perfilDoEnvio } from "./perfil";
 import { digitosDoTelefone, formatarTelefone, telefoneInternacional, telefoneValido } from "./telefone";
 import { linkDoWhatsApp, numeroDeWhatsAppValido } from "./whatsapp";
 
@@ -68,6 +69,27 @@ describe("perfil", () => {
     expect(ehPerfil("admin")).toBe(false);
     expect(ehPerfil(undefined)).toBe(false);
   });
+
+  it("lê o perfil pelo código ou por extenso", () => {
+    for (const p of PERFIS) expect(perfilDoEnvio(PERFIL_POR_EXTENSO[p])).toBe(p);
+    expect(perfilDoEnvio("parceiro")).toBe("parceiro");
+    expect(perfilDoEnvio("Eu sou o admin")).toBeUndefined();
+  });
+});
+
+describe("CNPJ", () => {
+  it("formata um CNPJ válido, com ou sem pontuação", () => {
+    expect(formatarCnpj("11222333000181")).toBe("11.222.333/0001-81");
+    expect(formatarCnpj(" 11.222.333/0001-81 ")).toBe("11.222.333/0001-81");
+  });
+
+  it("vazio, repetido ou com dígito errado não aparece", () => {
+    expect(formatarCnpj(undefined)).toBeNull();
+    expect(formatarCnpj("")).toBeNull();
+    expect(formatarCnpj("11111111111111")).toBeNull();
+    expect(formatarCnpj("11222333000182")).toBeNull();
+    expect(formatarCnpj("1122233300018")).toBeNull();
+  });
 });
 
 describe("contato", () => {
@@ -108,6 +130,30 @@ describe("contato", () => {
     expect(parceiro.ok && parceiro.contato.ja).toBeUndefined();
     const artista = lerContato({ ...base, empresa: "Acme" });
     expect(artista.ok && artista.contato.empresa).toBeUndefined();
+  });
+
+  it("lê o envio como a equipe vê no e-mail: por extenso, com acento e travessão no vazio", () => {
+    const lido = lerContato({
+      perfil: "Artista ou escritor(a)",
+      nome: "Maria da Silva",
+      email: "maria@email.com",
+      fone: "(11) 91234-5678",
+      cidade: VAZIO_NO_ENVIO,
+      idade: VAZIO_NO_ENVIO,
+      empresa: VAZIO_NO_ENVIO,
+      cargo: VAZIO_NO_ENVIO,
+      ja: "Não",
+      quer: "Sim",
+      mensagem: VAZIO_NO_ENVIO,
+      avisos: "Sim",
+      politica: "Sim",
+    });
+    expect(lido).toEqual({
+      ok: true,
+      contato: expect.objectContaining({ perfil: "artista", cidade: undefined, idade: undefined, ja: "nao", quer: "sim", mensagem: undefined, avisos: true, politica: true }),
+    });
+    const semAvisos = lerContato({ ...base, avisos: "Não" });
+    expect(semAvisos.ok && semAvisos.contato.avisos).toBe(false);
   });
 
   it("recusa faixa de idade inventada e textos longos demais", () => {

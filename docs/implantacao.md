@@ -30,6 +30,7 @@ As variáveis `NEXT_PUBLIC_*` entram no código durante o build. Variáveis do s
 | `NEXT_PUBLIC_WHATSAPP` | Netlify | Número com 55 e DDD, só dígitos. Vazio, os botões de WhatsApp levam ao formulário |
 | `NEXT_PUBLIC_SUBSTACK` | Netlify | Endereço do Substack da Maturarte |
 | `NEXT_PUBLIC_EMAIL_CONTATO` | Netlify | E-mail público da equipe, exibido no rodapé, no contato e na política de privacidade |
+| `NEXT_PUBLIC_CNPJ` | Netlify | CNPJ da Maturarte, com ou sem pontuação. Vazio ou inválido, o CNPJ não aparece no rodapé nem na política |
 | `NEXT_PUBLIC_FORMULARIO` | `netlify.toml` | `netlify` em produção e `simulado` nas prévias. Não cadastre no painel |
 | `MAILCHIMP_API_KEY` | Netlify, escopo de produção | Chave da API do Mailchimp (secreta) |
 | `MAILCHIMP_LIST_ID` | Netlify, escopo de produção | ID do público (a API ainda chama o público de "list") |
@@ -45,7 +46,7 @@ O plano Free tem um usuário, um público, 250 contatos e 500 envios por mês. N
 2. **ID do público:** **Público**, menu de três pontos, **Configurações de público**.
 3. **Campos:** **Público**, menu de três pontos, **Campos de público e etiquetas de mesclagem**. Crie dois campos do tipo **Texto**, sem marcar como obrigatórios: "WhatsApp" com a etiqueta `WHATS` e "Cidade" com a etiqueta `CIDADE`. O nome usa o campo `FNAME`, que já existe.
 
-A confirmação dupla não depende da configuração do público: o site envia cada pessoa como `pending`, e o Mailchimp manda o e-mail de confirmação. Perfil, faixa de idade e origem chegam como etiquetas (`perfil-artista`, `idade-60-a-69`, `origem-contato`), criadas automaticamente.
+A inscrição é direta e não depende da configuração do público: o site envia cada pessoa como `subscribed`, e ela aparece em **Público, Todos os contatos** na hora. Quem tinha saído da lista e pede de novo volta como `pending` e confirma pelo e-mail do Mailchimp. Perfil, faixa de idade e origem chegam como etiquetas (`perfil-artista`, `idade-60-a-69`, `origem-contato`), criadas automaticamente.
 
 ## Domínio
 

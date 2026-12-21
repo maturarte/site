@@ -1,6 +1,6 @@
 import type { ContadorDiario, ListaDeContatos, RepositorioDeLeituras } from "../aplicacao/portas";
 import { lerAmbiente } from "./ambiente";
-import { contadorEmBlobs, contadorTolerante, leiturasEmBlobs, lojaDoContexto } from "./blobs";
+import { contadorEmBlobs, contadorTolerante, leiturasEmBlobs, lojaDoContexto, situacaoDoBlobs } from "./blobs";
 import { contextoAtual } from "./contexto";
 import { LEITURAS_DE_EXEMPLO } from "./exemplos";
 import { listaDesligada } from "./lista-desligada";
@@ -40,7 +40,8 @@ export function dependenciasDaLista() {
  */
 export function montarRepositorioDeLeituras(): RepositorioDeLeituras {
   const noAr = contextoAtual() === "production";
-  const loja = lojaDoContexto("leituras");
+  // Leitura da página: a versão do cache da borda basta; o painel, quando gravar, renova o cache do Next.
+  const loja = lojaDoContexto("leituras", "eventual");
   const exemplos = leiturasEmMemoria(LEITURAS_DE_EXEMPLO);
   if (!loja) return noAr ? leiturasEmMemoria([]) : exemplos;
   const guardadas = leiturasEmBlobs(loja);
@@ -50,7 +51,7 @@ export function montarRepositorioDeLeituras(): RepositorioDeLeituras {
         const lista = await comPrazo(guardadas.todas(), 3000, "Leituras");
         return lista.length || noAr ? lista : exemplos.todas();
       } catch (erro) {
-        console.error("Não foi possível ler as leituras.", erro instanceof Error ? erro.message : erro);
+        console.error(`Não foi possível ler as leituras. ${erro instanceof Error ? erro.message : ""} (${situacaoDoBlobs()})`);
         return noAr ? [] : exemplos.todas();
       }
     },

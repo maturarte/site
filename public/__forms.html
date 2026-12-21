@@ -8,25 +8,26 @@
   <body>
     <!--
       Declaração do formulário de contato para a Netlify Forms, lida no build.
-      O site envia para este endereço, por fetch, com os mesmos campos.
-      Sem campo de assunto de propósito: o assunto do aviso por e-mail é fixo, no painel da Netlify.
+      O site envia para este endereço, por fetch, com os mesmos campos (src/ui/inicio/Formulario.tsx, paraEnviar).
+      Cada rótulo envolve o seu campo: é o texto que a equipe vê no aviso por e-mail, nesta ordem.
+      Sem campo de assunto de propósito: o assunto do aviso é fixo, no painel da Netlify.
     -->
     <form name="contato" data-netlify="true" netlify-honeypot="bot-field" hidden>
       <input type="hidden" name="form-name" value="contato" />
-      <input name="bot-field" />
-      <input name="perfil" />
-      <input name="nome" />
-      <input name="email" type="email" />
-      <input name="fone" />
-      <input name="empresa" />
-      <input name="cargo" />
-      <input name="cidade" />
-      <input name="idade" />
-      <input name="ja" />
-      <input name="quer" />
-      <textarea name="mensagem"></textarea>
-      <input name="avisos" />
-      <input name="politica" />
+      <label>Não preencha <input name="bot-field" /></label>
+      <label>Quem escreve <input name="perfil" /></label>
+      <label>Nome <input name="nome" /></label>
+      <label>E-mail <input name="email" type="email" /></label>
+      <label>WhatsApp <input name="fone" /></label>
+      <label>Cidade e UF <input name="cidade" /></label>
+      <label>Faixa de idade <input name="idade" /></label>
+      <label>Empresa ou instituição <input name="empresa" /></label>
+      <label>Cargo <input name="cargo" /></label>
+      <label>Já desenvolveu projeto artístico ou literário? <input name="ja" /></label>
+      <label>Tem interesse em desenvolver um projeto? <input name="quer" /></label>
+      <label>Mensagem <textarea name="mensagem"></textarea></label>
+      <label>Quer receber avisos de editais e novidades? <input name="avisos" /></label>
+      <label>Aceitou a política de privacidade? <input name="politica" /></label>
     </form>
   </body>
 </html>

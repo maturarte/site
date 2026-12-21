@@ -125,7 +125,7 @@ test.describe("newsletter", () => {
     await form.getByLabel("E-mail", { exact: true }).fill("ana@email.com");
     await form.locator('input[name="aceite"]').check();
     await form.getByRole("button", { name: "Quero receber" }).click();
-    await expect(form.getByRole("status")).toHaveText("Quase lá. Enviamos um e-mail para você confirmar a inscrição.");
+    await expect(form.getByRole("status")).toHaveText("Pronto, você está na lista. As novidades da Maturarte chegam no seu e-mail.");
   });
 
   test("a rota recusa pedidos de fora e formatos errados", async ({ request, baseURL }) => {
@@ -136,6 +136,33 @@ test.describe("newsletter", () => {
     expect((await request.post("/api/newsletter", { data: { ...corpo, aceite: false }, headers: { Origin: baseURL! } })).status()).toBe(400);
     expect((await request.post("/api/newsletter", { data: { ...corpo, site: "http://spam" }, headers: { Origin: baseURL! } })).status()).toBe(200);
     expect((await request.post("/api/newsletter", { data: { nome: "x".repeat(3000) }, headers: { Origin: baseURL! } })).status()).toBe(413);
+  });
+});
+
+test.describe("contato para a lista de e-mails", () => {
+  const corpo = { perfil: "Artista ou escritor(a)", nome: "Ana", email: "ana@email.com", fone: "(11) 91234-5678", cidade: "—", idade: "—", avisos: "Sim", politica: "Sim" };
+
+  test("a rota recusa pedidos de fora e formatos errados", async ({ request, baseURL }) => {
+    expect((await request.post("/api/contato", { data: corpo })).status()).toBe(403);
+    expect((await request.post("/api/contato", { data: corpo, headers: { Origin: "https://golpe.example" } })).status()).toBe(403);
+    expect((await request.post("/api/contato", { form: corpo, headers: { Origin: baseURL! } })).status()).toBe(415);
+    expect((await request.post("/api/contato", { data: { ...corpo, email: "x" }, headers: { Origin: baseURL! } })).status()).toBe(400);
+    expect((await request.post("/api/contato", { data: { ...corpo, "bot-field": "spam" }, headers: { Origin: baseURL! } })).status()).toBe(200);
+    expect((await request.post("/api/contato", { data: { nome: "x".repeat(3000) }, headers: { Origin: baseURL! } })).status()).toBe(413);
+  });
+
+  test("aceita o envio do formulário com a caixa marcada", async ({ request, baseURL }) => {
+    expect((await request.post("/api/contato", { data: corpo, headers: { Origin: baseURL! } })).status()).toBe(200);
+  });
+});
+
+test.describe("rodapé", () => {
+  test("mostra só os canais configurados, com nome e endereço", async ({ page }) => {
+    await page.goto("/");
+    const rodape = page.locator("footer");
+    await expect(rodape.getByRole("link", { name: /Instagram/ })).toHaveAttribute("href", "https://www.instagram.com/ato_arte_matura/");
+    await expect(rodape).not.toContainText("a confirmar");
+    await expect(rodape).not.toContainText("CNPJ a informar");
   });
 });
 

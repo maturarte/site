@@ -1,7 +1,7 @@
 import type { Store } from "@netlify/blobs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ContadorDiario } from "../aplicacao/portas";
-import { buscarComRegistro, contadorEmBlobs, contadorTolerante, leiturasEmBlobs } from "./blobs";
+import { buscarComRegistro, contadorEmBlobs, contadorTolerante, leiturasEmBlobs, situacaoDoBlobs } from "./blobs";
 import { comPrazo } from "./prazo";
 
 /** Loja falsa com ETag, para testar a escrita condicional. */
@@ -115,7 +115,27 @@ describe("registro das falhas do Blobs", () => {
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
     const buscar = buscarComRegistro(async () => new Response("", { status: 403 }));
     await buscar("https://blobs.exemplo/segredo?token=abc", { method: "PUT" });
-    expect(aviso).toHaveBeenCalledWith("Netlify Blobs respondeu 403 (PUT).");
+    expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/^Netlify Blobs respondeu 403 \(PUT, blobs\.exemplo, \d+ ms\)\.$/));
+    expect(aviso.mock.calls.flat().join(" ")).not.toMatch(/segredo|token/);
+  });
+
+  it("registra pedidos lentos, com o tempo", async () => {
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const lento = buscarComRegistro(async () => new Promise<Response>((r) => setTimeout(() => r(new Response("{}")), 30)), 10);
+    await lento("https://blobs.exemplo/chave");
+    expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/^Netlify Blobs demorou \d+ ms \(GET 200, blobs\.exemplo\)\.$/));
+  });
+
+  it("conta os pedidos que ainda esperam resposta", async () => {
+    let soltar: (r: Response) => void = () => {};
+    const preso = buscarComRegistro(() => new Promise<Response>((r) => (soltar = r)));
+    const antes = situacaoDoBlobs();
+    const pedido = preso("https://blobs.exemplo/chave");
+    expect(situacaoDoBlobs()).not.toBe(antes);
+    expect(situacaoDoBlobs()).toMatch(/1 sem resposta/);
+    soltar(new Response("{}"));
+    await pedido;
+    expect(situacaoDoBlobs()).toMatch(/0 sem resposta/);
   });
 
   it("não registra respostas esperadas", async () => {
@@ -130,6 +150,6 @@ describe("registro das falhas do Blobs", () => {
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
     const buscar = buscarComRegistro(async () => Promise.reject(new Error("conexão recusada")));
     await expect(buscar("https://blobs.exemplo/chave")).rejects.toThrow("conexão recusada");
-    expect(aviso).toHaveBeenCalledWith("Netlify Blobs não respondeu (GET): conexão recusada.");
+    expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/^Netlify Blobs não respondeu \(GET, blobs\.exemplo, \d+ ms\): conexão recusada\.$/));
   });
 });

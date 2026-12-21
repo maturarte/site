@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { EMAIL_DE_CONTATO, FORMULARIO, INSTAGRAM, WHATSAPP } from "@/config/publico";
-import { LIMITES } from "@/dominio/contato";
+import { LIMITES, VAZIO_NO_ENVIO } from "@/dominio/contato";
 import { emailValido } from "@/dominio/email";
 import { FAIXAS, faixaDaIdade, type Faixa } from "@/dominio/idade";
 import { ERROS, type CampoObrigatorio } from "@/dominio/mensagens";
-import { ehPerfil, falaDeProjeto, falaPorOrganizacao, PERFIS, type Perfil } from "@/dominio/perfil";
+import { ehPerfil, falaDeProjeto, falaPorOrganizacao, PERFIL_POR_EXTENSO, PERFIS, type Perfil } from "@/dominio/perfil";
 import { formatarTelefone, telefoneValido } from "@/dominio/telefone";
 import { linkDoWhatsApp } from "@/dominio/whatsapp";
 import { usePonte } from "@/ui/comum/Ponte";
@@ -64,23 +64,31 @@ function restam(texto: string): string {
   return n === 1 ? "Resta 1 caractere" : `Restam ${n.toLocaleString("pt-BR")} caracteres`;
 }
 
-/** Só o que vale para o perfil vai na mensagem; campos vazios ficam de fora. */
+/**
+ * O que vai para a Netlify Forms, na ordem de public/__forms.html. A equipe lê isto no aviso por e-mail:
+ * respostas por extenso, e travessão no que ficou em branco ou não vale para o perfil.
+ */
 function paraEnviar(v: Valores): Record<string, string> {
   const perfil = v.perfil as Perfil;
-  const campos: Record<string, string> = {
-    perfil,
+  const ou = (texto: string) => texto.trim() || VAZIO_NO_ENVIO;
+  const simOuNao = (r: Valores["ja"]) => (r === "sim" ? "Sim" : r === "nao" ? "Não" : VAZIO_NO_ENVIO);
+  const organizacao = falaPorOrganizacao(perfil);
+  const projeto = falaDeProjeto(perfil);
+  return {
+    perfil: PERFIL_POR_EXTENSO[perfil],
     nome: v.nome.trim(),
     email: v.email.trim(),
     fone: formatarTelefone(v.fone) ?? v.fone.trim(),
-    cidade: v.cidade.trim(),
-    idade: v.idade,
-    mensagem: v.mensagem.trim(),
-    avisos: v.avisos ? "sim" : "",
-    politica: "sim",
+    cidade: ou(v.cidade),
+    idade: v.idade || VAZIO_NO_ENVIO,
+    empresa: organizacao ? ou(v.empresa) : VAZIO_NO_ENVIO,
+    cargo: organizacao ? ou(v.cargo) : VAZIO_NO_ENVIO,
+    ja: projeto ? simOuNao(v.ja) : VAZIO_NO_ENVIO,
+    quer: projeto ? simOuNao(v.quer) : VAZIO_NO_ENVIO,
+    mensagem: ou(v.mensagem),
+    avisos: v.avisos ? "Sim" : "Não",
+    politica: "Sim",
   };
-  if (falaPorOrganizacao(perfil)) Object.assign(campos, { empresa: v.empresa.trim(), cargo: v.cargo.trim() });
-  if (falaDeProjeto(perfil)) Object.assign(campos, { ja: v.ja, quer: v.quer });
-  return Object.fromEntries(Object.entries(campos).filter(([, valor]) => valor !== ""));
 }
 
 export function Formulario() {

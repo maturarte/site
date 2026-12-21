@@ -16,32 +16,33 @@ Regras conferidas pelo ESLint:
 
 - `dominio` e `aplicacao` não importam Next, React, Netlify, `infra`, `ui` nem `app`.
 - `dominio` não importa `aplicacao`.
-- As camadas internas usam caminhos relativos, para que as funções da Netlify sejam empacotadas sem depender dos atalhos do TypeScript.
+- As camadas internas usam caminhos relativos, sem depender dos atalhos do TypeScript.
 
 ## Fluxos
 
 ### Formulário de contato
 
-1. O navegador valida os campos com as mesmas regras do domínio e envia para o Netlify Forms (`public/__forms.html` declara o formulário).
+1. O navegador valida os campos com as mesmas regras do domínio e envia para o Netlify Forms (`public/__forms.html` declara o formulário). As respostas vão por extenso ("Sim", "Não", "Artista ou escritor(a)") e o que ficou em branco vai como travessão, para o aviso por e-mail ser lido sem tradução.
 2. A Netlify filtra spam (campo isca `bot-field` e filtro automático) e guarda o envio.
-3. O aviso por e-mail para a equipe é configurado no painel da Netlify, com assunto fixo.
-4. Cada envio verificado dispara `netlify/functions/formulario.mts`, que chama `registrarContato`.
-5. O caso de uso valida de novo, segue só se a pessoa marcou a caixa de avisos, aplica o limite diário e inscreve a pessoa no Mailchimp como `pending` (confirmação dupla). Perfil, faixa de idade e origem viram etiquetas.
+3. O aviso por e-mail para a equipe é configurado no painel da Netlify, com assunto fixo. Os rótulos do aviso são os textos que envolvem cada campo em `public/__forms.html`.
+4. Se a pessoa marcou a caixa de avisos, o navegador envia em seguida `POST /api/contato`, só com os dados que a lista usa (sem a mensagem). Uma falha nessa etapa não desfaz o envio para a equipe.
+5. A rota tem as mesmas proteções da newsletter. `registrarContato` valida de novo, aplica o limite diário e inscreve a pessoa no Mailchimp. Perfil, faixa de idade e origem viram etiquetas.
 
 ### Newsletter
 
 1. O formulário envia JSON para `POST /api/newsletter`.
-2. Na borda, `netlify/edge-functions/limite.ts` limita a 10 pedidos por minuto por IP.
-3. A rota confere a origem do pedido, o tipo de conteúdo, o tamanho máximo (2 KB) e um campo isca.
-4. `inscreverNaNewsletter` valida, aplica o limite diário e inscreve com confirmação dupla.
+2. Na borda, `netlify/edge-functions/limite.ts` limita a 10 pedidos por minuto por IP (vale também para `/api/contato`).
+3. A rota confere a origem do pedido, o tipo de conteúdo, o tamanho máximo (2 KB) e um campo isca (`src/app/api/pedido.ts`, comum às duas rotas).
+4. `inscreverNaNewsletter` valida, aplica o limite diário e inscreve a pessoa.
 5. A resposta é a mesma para e-mail novo ou já inscrito, para não revelar quem está na lista.
 
 ### Leituras do Substack
 
 1. As leituras ficam no Netlify Blobs, numa loja por contexto de deploy (`leituras-production`, `leituras-deploy-preview` e assim por diante), para que prévias não alterem a produção.
-2. `listarLeituras` devolve só as visíveis, na ordem definida.
-3. `src/app/dados.ts` guarda o resultado em cache (`'use cache'` com `cacheLife('days')`) sob a marca `leituras`, que pode ser renovada sem novo deploy.
-4. Fora de produção, sem dados cadastrados, o site mostra leituras de exemplo (`src/infra/exemplos.ts`).
+2. A página lê com consistência eventual, pelo cache da borda; o contador usa consistência forte.
+3. `listarLeituras` devolve só as visíveis, na ordem definida.
+4. `src/app/dados.ts` guarda o resultado em cache (`'use cache'` com `cacheLife('days')`) sob a marca `leituras`, que pode ser renovada sem novo deploy.
+5. Fora de produção, sem dados cadastrados, o site mostra leituras de exemplo (`src/infra/exemplos.ts`).
 
 Links e capas só são aceitos em `https` e de endereços do Substack. As capas são exibidas em preto e branco.
 
@@ -51,7 +52,8 @@ Links e capas só são aceitos em `https` e de endereços do Substack. As capas 
 - **Entradas:** toda entrada passa por esquemas Zod, no navegador e no servidor.
 - **Segredos:** chaves do Mailchimp só nas variáveis da Netlify, com escopo de produção. Prévias simulam o envio e nunca escrevem na lista real.
 - **Ambiente:** `src/infra/ambiente.ts` valida as variáveis. Uma variável malformada desliga a integração, e o log registra só o nome do campo, nunca o valor.
-- **Limites:** por IP na borda (newsletter) e por dia na lista (contador no Netlify Blobs com escrita condicional), para proteger a cota do Mailchimp.
+- **Lista de e-mails:** inscrição direta, sem e-mail de confirmação, só para quem marca a caixa de autorização. Quem tinha saído da lista e pede de novo recebe a confirmação do Mailchimp, como a plataforma exige.
+- **Limites:** por IP na borda (rotas da API) e por dia na lista (contador no Netlify Blobs com escrita condicional), para proteger a cota do Mailchimp. Se o Blobs não responder em 3 segundos, a inscrição segue sem o contador, e o log registra o motivo e quantos pedidos ao Blobs ficaram sem resposta.
 - **Dependências:** versões fixas (`save-exact`), auditoria no CI e actions fixadas por SHA.
 
 ## Acessibilidade e desempenho

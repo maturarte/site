@@ -1,6 +1,7 @@
+/* Embaixo sobra espaço para o botão flutuante não cobrir a última linha do rodapé. */
 .secao {
   background: var(--amarelo);
-  padding-bottom: clamp(40px, 5vw, 72px);
+  padding-bottom: 104px;
 }
 
 .form {
@@ -68,7 +69,7 @@
 .rodape {
   margin-top: clamp(90px, 12vw, 180px);
   display: grid;
-  gap: 40px;
+  gap: clamp(32px, 4vw, 56px);
 }
 
 .rodape > svg {
@@ -76,37 +77,186 @@
   display: block;
 }
 
-.colunas {
+.corpo {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px 5vw;
-  font-size: 16px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px 6vw;
+  border-top: 3px solid var(--tinta);
+  padding-top: clamp(28px, 3vw, 44px);
 }
 
-.colunas p,
-.colunas ul {
+.lema {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(30px, 2.8vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  max-width: 13ch;
+  margin-bottom: clamp(32px, 4vw, 56px);
+  text-wrap: balance;
+}
+
+.titulo {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.secoes,
+.canais {
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
 }
 
-.colunas li {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 8px;
+.secoes {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 44px;
 }
 
-.colunas a,
-.colunas :global(.lk) {
+.secoes a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
 }
 
-.colunas .legal {
-  margin-top: 12px;
+.secoes a:hover {
+  text-decoration-color: var(--rosa);
+}
+
+/* Cada canal é uma linha: ícone, nome, endereço e a seta. */
+.canais {
+  border-top: 2px solid var(--tinta);
+}
+
+.canais li {
+  border-bottom: 2px solid var(--tinta);
+}
+
+.canal {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 9.5rem) minmax(0, 1fr) 24px;
+  grid-template-areas: "icone nome detalhe seta";
+  align-items: center;
+  gap: 4px 20px;
+  min-height: 84px;
+  padding: 14px 0;
+  text-decoration: none;
+}
+
+.circulo {
+  grid-area: icone;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tinta);
+  color: var(--amarelo);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.45s var(--calma);
+}
+
+.circulo svg {
+  width: 24px;
+  height: 24px;
+}
+
+.nome {
+  grid-area: nome;
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 0.3s;
+}
+
+.detalhe {
+  grid-area: detalhe;
+  font-size: 16px;
+  color: var(--apoio);
+  overflow-wrap: break-word;
+}
+
+.seta {
+  grid-area: seta;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.45s var(--calma);
+}
+
+.canal:hover .circulo,
+.canal:focus-visible .circulo {
+  background: var(--rosa);
+  color: #fff;
+  transform: rotate(-8deg);
+}
+
+.canal:hover .nome,
+.canal:focus-visible .nome {
+  text-decoration-color: currentColor;
+}
+
+.canal:hover .seta,
+.canal:focus-visible .seta {
+  transform: translate(4px, -4px);
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 36px;
+  font-size: 15px;
+}
+
+.base p {
+  margin-right: auto;
+}
+
+.cnpj::before {
+  content: "·";
+  margin: 0 10px;
+}
+
+.topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.topo svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.45s var(--calma);
+}
+
+.topo:hover svg,
+.topo:focus-visible svg {
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circulo,
+  .seta,
+  .topo svg {
+    transition: none;
+  }
+
+  .canal:hover .circulo,
+  .canal:focus-visible .circulo {
+    transform: none;
+  }
 }
 
 @media (max-width: 860px) {
@@ -115,7 +265,39 @@
   }
 
   .form,
-  .colunas {
+  .corpo {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .canal {
+    grid-template-columns: 48px minmax(0, 1fr) 22px;
+    grid-template-areas:
+      "icone nome seta"
+      "icone detalhe seta";
+    gap: 0 16px;
+    min-height: 80px;
+  }
+
+  .circulo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .detalhe {
+    font-size: 15px;
+  }
+
+  .base {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .cnpj {
+    display: block;
+  }
+
+  .cnpj::before {
+    content: none;
   }
 }

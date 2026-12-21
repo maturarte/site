@@ -1,4 +1,4 @@
-import { EMAIL_DE_CONTATO } from "@/config/publico";
+import { CNPJ, EMAIL_DE_CONTATO } from "@/config/publico";
 import css from "./Politica.module.css";
 
 /**
@@ -31,7 +31,7 @@ export function PoliticaTexto({ Titulo = "h2", id = "pol-t" }: { Titulo?: "h1" |
       </ol>
       <Sub>Quem cuida dos seus dados</Sub>
       <p>
-        Maturarte, CNPJ a informar. Contato para assuntos de privacidade: {EMAIL_DE_CONTATO ?? "e-mail a confirmar"}. Pessoa encarregada: a definir.
+        Maturarte{CNPJ ? `, CNPJ ${CNPJ}` : ""}. Contato para assuntos de privacidade: {EMAIL_DE_CONTATO ?? "e-mail a confirmar"}. Pessoa encarregada: a definir.
       </p>
       <Sub>O que a gente guarda</Sub>
       <p>
@@ -59,8 +59,8 @@ export function PoliticaTexto({ Titulo = "h2", id = "pol-t" }: { Titulo?: "h1" |
           <b>Akismet</b> (Estados Unidos), usado pela Netlify: confere se a mensagem é de um robô.
         </li>
         <li>
-          <b>Mailchimp</b> (Estados Unidos): guarda a lista de quem pediu para receber e-mails. Só entra nela quem marcou a caixa, e a inscrição
-          só vale depois que a pessoa confirma pelo e-mail.
+          <b>Mailchimp</b> (Estados Unidos): guarda a lista de quem pediu para receber e-mails. Só entra nela quem marcou a caixa de autorização,
+          e dá para sair a qualquer momento.
         </li>
       </ul>
       <p>Esses serviços guardam dados fora do Brasil, com as garantias que a lei pede.</p>

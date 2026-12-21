@@ -18,17 +18,31 @@ function respostas(...lista: { status: number; corpo?: unknown }[]) {
 describe("Mailchimp", () => {
   const pessoa = { email: " Ana@Email.com ", nome: "Ana", origem: "contato" as const, perfil: "artista" as const, whatsapp: "5511912345678", faixa: "60 a 69" as const };
 
-  it("inscreve com confirmação dupla, no centro de dados da chave", async () => {
-    const { buscar, pedidos } = respostas({ status: 200, corpo: { status: "pending" } });
+  it("inscreve direto, no centro de dados da chave", async () => {
+    const { buscar, pedidos } = respostas({ status: 200, corpo: { status: "subscribed" } });
     const lista = criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar });
-    expect(await lista.inscrever(pessoa)).toBe("pendente");
+    expect(await lista.inscrever(pessoa)).toBe("ja-na-lista");
     expect(pedidos[0]).toMatchObject({
       url: `https://us21.api.mailchimp.com/3.0/lists/abc123/members/${hashDoEmail("ana@email.com")}`,
       metodo: "PUT",
-      corpo: { email_address: "Ana@Email.com", status_if_new: "pending", merge_fields: { FNAME: "Ana", WHATS: "5511912345678" } },
+      corpo: { email_address: "Ana@Email.com", status_if_new: "subscribed", merge_fields: { FNAME: "Ana", WHATS: "5511912345678" } },
     });
     expect(pedidos[0]?.auth).toBe(`Basic ${Buffer.from(`maturarte:${CHAVE}`).toString("base64")}`);
     expect(pedidos[1]).toMatchObject({ metodo: "POST", corpo: { tags: [{ name: "origem-contato" }, { name: "perfil-artista" }, { name: "idade-60-a-69" }] } });
+  });
+
+  it("quem ficou pendente na época da confirmação entra na lista", async () => {
+    const { buscar, pedidos } = respostas({ status: 200, corpo: { status: "pending" } }, { status: 200, corpo: {} });
+    expect(await criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar }).inscrever(pessoa)).toBe("inscrita");
+    expect(pedidos[1]).toMatchObject({ metodo: "PATCH", corpo: { status: "subscribed" } });
+  });
+
+  it("se o Mailchimp não aceitar a troca, a pessoa segue pendente, sem erro", async () => {
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { buscar } = respostas({ status: 200, corpo: { status: "pending" } }, { status: 400, corpo: {} });
+    expect(await criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar }).inscrever(pessoa)).toBe("pendente");
+    expect(aviso).toHaveBeenCalledWith(expect.stringContaining("400"));
+    aviso.mockRestore();
   });
 
   it("quem já está inscrito continua como está", async () => {
@@ -43,8 +57,8 @@ describe("Mailchimp", () => {
   });
 
   it("sem os campos extras na audiência, guarda ao menos o nome", async () => {
-    const { buscar, pedidos } = respostas({ status: 400, corpo: { title: "Invalid Resource" } }, { status: 200, corpo: { status: "pending" } });
-    expect(await criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar }).inscrever(pessoa)).toBe("pendente");
+    const { buscar, pedidos } = respostas({ status: 400, corpo: { title: "Invalid Resource" } }, { status: 200, corpo: { status: "subscribed" } });
+    expect(await criarListaMailchimp({ chave: CHAVE, lista: "abc123", buscar }).inscrever(pessoa)).toBe("ja-na-lista");
     expect(pedidos[1]?.corpo).toMatchObject({ merge_fields: { FNAME: "Ana" } });
     expect((pedidos[1]?.corpo as { merge_fields: object }).merge_fields).not.toHaveProperty("WHATS");
   });

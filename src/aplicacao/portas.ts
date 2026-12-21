@@ -2,7 +2,7 @@ import type { Faixa } from "../dominio/idade";
 import type { Leitura } from "../dominio/leitura";
 import type { Perfil } from "../dominio/perfil";
 
-/** Uma pessoa que pediu para receber e-mails. Sempre com confirmação dupla. */
+/** Uma pessoa que pediu para receber e-mails, marcando a caixa de autorização. */
 export type PessoaNaLista = {
   email: string;
   nome: string;
@@ -13,8 +13,11 @@ export type PessoaNaLista = {
   faixa?: Faixa;
 };
 
-/** "pendente": a lista mandou o e-mail de confirmação. "ja-na-lista": a pessoa já estava inscrita. */
-export type SituacaoNaLista = "pendente" | "ja-na-lista";
+/**
+ * "inscrita": entrou na lista agora. "ja-na-lista": já estava inscrita.
+ * "pendente": tinha saído da lista e precisa confirmar pelo e-mail para voltar.
+ */
+export type SituacaoNaLista = "inscrita" | "ja-na-lista" | "pendente";
 
 export interface ListaDeContatos {
   inscrever(pessoa: PessoaNaLista): Promise<SituacaoNaLista>;

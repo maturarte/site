@@ -1,3 +1,4 @@
+import { formatarCnpj } from "../dominio/cnpj";
 import { numeroDeWhatsAppValido } from "../dominio/whatsapp";
 
 /**
@@ -7,6 +8,7 @@ import { numeroDeWhatsAppValido } from "../dominio/whatsapp";
 const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP?.trim();
 const substack = process.env.NEXT_PUBLIC_SUBSTACK?.trim();
 const email = process.env.NEXT_PUBLIC_EMAIL_CONTATO?.trim();
+const cnpj = process.env.NEXT_PUBLIC_CNPJ?.trim();
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.maturarte.art.br").replace(/\/$/, "");
 
@@ -21,5 +23,8 @@ export const SUBSTACK: string | null = substack && /^https:\/\/[a-z0-9-]+(\.[a-z
 
 /** E-mail público da equipe. Sem ele, o site escreve "a confirmar". */
 export const EMAIL_DE_CONTATO: string | null = email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : null;
+
+/** CNPJ da Maturarte, já formatado. Sem ele (ou inválido), o site não mostra a linha do CNPJ. */
+export const CNPJ: string | null = formatarCnpj(cnpj);
 
 export const INSTAGRAM = { url: "https://www.instagram.com/ato_arte_matura/", nome: "@ato_arte_matura" } as const;

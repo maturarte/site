@@ -9,7 +9,7 @@ export default async function limite(_pedido: Request, contexto: Context) {
 }
 
 export const config: Config = {
-  path: "/api/newsletter",
+  path: ["/api/newsletter", "/api/contato"],
   method: "POST",
   rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };

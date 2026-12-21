@@ -1,6 +1,6 @@
 import { lerContato } from "../dominio/contato";
 import { telefoneInternacional } from "../dominio/telefone";
-import type { ContadorDiario, ListaDeContatos, Relogio } from "./portas";
+import type { ContadorDiario, ListaDeContatos, Relogio, SituacaoNaLista } from "./portas";
 
 export type DependenciasDoContato = {
   lista: ListaDeContatos;
@@ -13,11 +13,11 @@ export type ResultadoDoContato =
   | { situacao: "invalido"; campos: string[] }
   | { situacao: "sem-aceite" }
   | { situacao: "limite-do-dia" }
-  | { situacao: "pendente" | "ja-na-lista" };
+  | { situacao: SituacaoNaLista };
 
 /**
  * Chega um contato pelo formulário (a equipe já recebeu por e-mail).
- * Só vai para a lista de e-mails quem marcou a caixa de avisos, e sempre com confirmação dupla.
+ * Só vai para a lista de e-mails quem marcou a caixa de avisos.
  */
 export async function registrarContato(deps: DependenciasDoContato, dados: Record<string, unknown>): Promise<ResultadoDoContato> {
   const lido = lerContato(dados);
