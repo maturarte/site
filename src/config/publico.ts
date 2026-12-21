@@ -8,7 +8,7 @@ const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP?.trim();
 const substack = process.env.NEXT_PUBLIC_SUBSTACK?.trim();
 const email = process.env.NEXT_PUBLIC_EMAIL_CONTATO?.trim();
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://maturarte.art.br").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.maturarte.art.br").replace(/\/$/, "");
 
 /** Sem número confirmado, os botões de WhatsApp levam ao formulário. */
 export const WHATSAPP: string | null = numeroDeWhatsAppValido(whatsapp) ? whatsapp : null;
