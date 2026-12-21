@@ -1,11 +1,12 @@
 import type { ContadorDiario, ListaDeContatos, RepositorioDeLeituras } from "../aplicacao/portas";
 import { lerAmbiente } from "./ambiente";
-import { contadorEmBlobs, leiturasEmBlobs, lojaDoContexto } from "./blobs";
+import { contadorEmBlobs, contadorTolerante, leiturasEmBlobs, lojaDoContexto } from "./blobs";
 import { contextoAtual } from "./contexto";
 import { LEITURAS_DE_EXEMPLO } from "./exemplos";
 import { listaDesligada } from "./lista-desligada";
 import { criarListaMailchimp } from "./mailchimp";
 import { contadorEmMemoria, leiturasEmMemoria } from "./memoria";
+import { comPrazo } from "./prazo";
 import { relogioDeSaoPaulo } from "./relogio";
 
 /** Ponto único onde as portas ganham implementação. */
@@ -19,7 +20,7 @@ function montarLista(): ListaDeContatos {
 
 function montarContador(): ContadorDiario {
   const loja = lojaDoContexto("contadores");
-  if (loja) return contadorEmBlobs(loja);
+  if (loja) return contadorTolerante(contadorEmBlobs(loja));
   contadorLocal ??= contadorEmMemoria();
   return contadorLocal;
 }
@@ -46,7 +47,7 @@ export function montarRepositorioDeLeituras(): RepositorioDeLeituras {
   return {
     async todas() {
       try {
-        const lista = await guardadas.todas();
+        const lista = await comPrazo(guardadas.todas(), 3000, "Leituras");
         return lista.length || noAr ? lista : exemplos.todas();
       } catch (erro) {
         console.error("Não foi possível ler as leituras.", erro instanceof Error ? erro.message : erro);

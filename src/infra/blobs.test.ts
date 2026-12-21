@@ -1,6 +1,8 @@
 import type { Store } from "@netlify/blobs";
-import { describe, expect, it } from "vitest";
-import { contadorEmBlobs, leiturasEmBlobs } from "./blobs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ContadorDiario } from "../aplicacao/portas";
+import { buscarComRegistro, contadorEmBlobs, contadorTolerante, leiturasEmBlobs } from "./blobs";
+import { comPrazo } from "./prazo";
 
 /** Loja falsa com ETag, para testar a escrita condicional. */
 function lojaFalsa(inicial: Record<string, unknown> = {}, corrida = 0) {
@@ -68,5 +70,66 @@ describe("leituras em Blobs", () => {
 
   it("loja vazia é lista vazia", async () => {
     expect(await leiturasEmBlobs(lojaFalsa().loja).todas()).toEqual([]);
+  });
+});
+
+describe("contador tolerante", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const contadorQue = (somar: ContadorDiario["somar"]): ContadorDiario => ({ somar });
+
+  it("repassa a contagem quando o contador responde", async () => {
+    expect(await contadorTolerante(contadorQue(async () => 7)).somar("lista", "2027-01-15")).toBe(7);
+  });
+
+  it("segue com zero e registra o motivo quando o contador falha", async () => {
+    const registro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const contador = contadorTolerante(contadorQue(async () => Promise.reject(new Error("Blobs fora"))));
+    expect(await contador.somar("lista", "2027-01-15")).toBe(0);
+    expect(registro).toHaveBeenCalledWith(expect.stringContaining("Blobs fora"));
+  });
+
+  it("não espera além do prazo", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const lento = contadorQue(() => new Promise<number>((resolver) => setTimeout(() => resolver(9), 1000)));
+    const inicio = Date.now();
+    expect(await contadorTolerante(lento, 20).somar("lista", "2027-01-15")).toBe(0);
+    expect(Date.now() - inicio).toBeLessThan(500);
+  });
+});
+
+describe("prazo", () => {
+  it("devolve o resultado dentro do prazo", async () => {
+    await expect(comPrazo(Promise.resolve("ok"), 50, "Teste")).resolves.toBe("ok");
+  });
+
+  it("rejeita com a descrição quando estoura", async () => {
+    await expect(comPrazo(new Promise(() => {}), 10, "Teste")).rejects.toThrow("Teste: sem resposta em 10 ms.");
+  });
+});
+
+describe("registro das falhas do Blobs", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("registra status de erro sem o endereço", async () => {
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const buscar = buscarComRegistro(async () => new Response("", { status: 403 }));
+    await buscar("https://blobs.exemplo/segredo?token=abc", { method: "PUT" });
+    expect(aviso).toHaveBeenCalledWith("Netlify Blobs respondeu 403 (PUT).");
+  });
+
+  it("não registra respostas esperadas", async () => {
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    for (const status of [200, 404, 412]) {
+      await buscarComRegistro(async () => new Response(status === 200 ? "{}" : "", { status }))("https://blobs.exemplo/chave");
+    }
+    expect(aviso).not.toHaveBeenCalled();
+  });
+
+  it("registra e repassa erro de rede", async () => {
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const buscar = buscarComRegistro(async () => Promise.reject(new Error("conexão recusada")));
+    await expect(buscar("https://blobs.exemplo/chave")).rejects.toThrow("conexão recusada");
+    expect(aviso).toHaveBeenCalledWith("Netlify Blobs não respondeu (GET): conexão recusada.");
   });
 });

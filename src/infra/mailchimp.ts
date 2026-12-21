@@ -41,7 +41,7 @@ export function hashDoEmail(email: string): string {
   return createHash("md5").update(email.trim().toLowerCase()).digest("hex");
 }
 
-export function criarListaMailchimp({ chave, lista, buscar = fetch, tempoMaximoMs = 8000 }: Opcoes): ListaDeContatos {
+export function criarListaMailchimp({ chave, lista, buscar = fetch, tempoMaximoMs = 5000 }: Opcoes): ListaDeContatos {
   const centro = chave.split("-").pop();
   if (!centro || !/^[a-z]{2,4}\d{1,3}$/.test(centro)) throw new Error("Chave do Mailchimp sem o centro de dados.");
   const base = `https://${centro}.api.mailchimp.com/3.0/lists/${encodeURIComponent(lista)}/members/`;
