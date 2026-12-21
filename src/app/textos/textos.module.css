@@ -1,0 +1,28 @@
+.secao {
+  padding-top: clamp(40px, 6vw, 96px);
+}
+
+.trilha {
+  font-size: 16px;
+  margin-bottom: 28px;
+}
+
+.trilha a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.secao h1 {
+  font-size: clamp(50px, 7vw, 112px);
+}
+
+.lead {
+  max-width: 32em;
+  margin-top: 22px;
+  font-size: clamp(18px, 1.4vw, 21px);
+}
+
+.vazio {
+  margin-top: 40px;
+}

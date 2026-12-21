@@ -1,0 +1,33 @@
+/* selo: núcleo amarelo e linhas a traço */
+.selo {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  overflow: visible;
+}
+
+.selo .nucleo {
+  fill: var(--amarelo);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.selo path:not(.nucleo) {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tracando path:not(.nucleo) {
+  stroke-dasharray: 1;
+  animation: risco 1.1s var(--calma) both;
+  animation-delay: calc(var(--i) * 14ms);
+}
+
+@keyframes risco {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+

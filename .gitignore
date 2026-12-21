@@ -24,3 +24,6 @@ Thumbs.db
 *.log
 .vercel
 .netlify
+
+# TypeScript
+*.tsbuildinfo

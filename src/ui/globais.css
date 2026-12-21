@@ -1,0 +1,266 @@
+/* Base do site: marca, tipografia e as ações que se repetem. O resto fica no módulo de cada seção. */
+:root {
+  color-scheme: light;
+  --papel: #fff;
+  --tinta: #1a1a1a;
+  --apoio: #4a4a4a;
+  --amarelo: #d4d13d;
+  --rosa: #e8196b;
+  --calma: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --lado: max(20px, 5vw);
+  --fonte-titulo: var(--f-titulo), Georgia, serif;
+  --fonte-texto: var(--f-texto), system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-padding-top: 88px;
+  scrollbar-color: var(--tinta) #fff;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 400 18px/1.6 var(--fonte-texto);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+.d {
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(54px, 8.1vw, 136px);
+  line-height: 0.96;
+}
+
+h1 em {
+  font-style: normal;
+  color: var(--rosa);
+}
+
+h2 {
+  font-size: clamp(38px, 5.6vw, 84px);
+  line-height: 1.04;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 4px;
+}
+
+.noite :focus-visible {
+  outline-color: var(--amarelo);
+}
+
+section {
+  position: relative;
+  z-index: 1;
+  padding: clamp(88px, 13vw, 200px) var(--lado);
+}
+
+.noite {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.pular {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  z-index: 9;
+  background: var(--tinta);
+  color: #fff;
+  padding: 12px 20px;
+}
+
+.pular:focus {
+  left: 16px;
+}
+
+/* ação = marca-texto. Em repouso, o traço começa e termina junto com o texto; ao passar o mouse, vira bloco. */
+.acao {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 6px 10px;
+  margin-left: -10px;
+  border: 0;
+  font-family: inherit;
+  font-size: 18px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: linear-gradient(var(--marca, var(--amarelo)), var(--marca, var(--amarelo))) no-repeat 10px 78% / calc(100% - 20px) 34%;
+  transition:
+    background-size 0.45s var(--calma),
+    background-position 0.45s var(--calma),
+    color 0.3s;
+}
+
+.sobre-tinta {
+  --marca: var(--tinta);
+  background-position: 10px 88%;
+  background-size: calc(100% - 20px) 3px;
+}
+
+.sobre-tinta:hover,
+.sobre-tinta:focus-visible {
+  color: #fff;
+}
+
+.acao:hover,
+.acao:focus-visible {
+  background-position: 0 78%;
+  background-size: 100% 100%;
+}
+
+.acao:disabled {
+  cursor: progress;
+}
+
+.duas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  align-items: center;
+}
+
+.dica {
+  font-size: 16px;
+  color: var(--apoio);
+  font-weight: 400;
+}
+
+.erro {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.erro:empty {
+  display: none;
+}
+
+.erro::before {
+  content: "!";
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 14px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* link de texto que abre a política */
+.lk {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  margin: -8px 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  text-align: left;
+}
+
+.lk:hover {
+  text-decoration-color: var(--rosa);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* barra de rolagem preta sobre branco */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+    background: #fff;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--tinta);
+    border: 4px solid #fff;
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--amarelo);
+    box-shadow: inset 0 0 0 2px var(--tinta);
+  }
+}
+
+@media (max-width: 380px) {
+  h1 {
+    font-size: 46px;
+  }
+
+  h2 {
+    font-size: 33px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

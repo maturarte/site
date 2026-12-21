@@ -1,0 +1,96 @@
+.gente {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 32px 6vw;
+  margin-top: 56px;
+}
+
+.gente ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gente li {
+  padding: 14px 0;
+}
+
+.nome {
+  font-size: clamp(34px, 5.2vw, 78px);
+  line-height: 1.05;
+  display: block;
+  transition: transform 0.6s var(--calma);
+}
+
+.gente li.vez .nome {
+  transform: translateX(0.35em);
+}
+
+.retrato {
+  position: sticky;
+  top: 110px;
+  align-self: start;
+  aspect-ratio: 4 / 5;
+  background: #1a1a1a;
+  color: #fff;
+  display: grid;
+  align-items: end;
+  padding: 22px;
+  font-size: 16px;
+  overflow: hidden;
+  max-width: 400px;
+  width: 100%;
+}
+
+.retrato svg {
+  position: absolute;
+  left: -40%;
+  top: -25%;
+  width: 180%;
+  transition: transform 1.2s var(--calma);
+}
+
+.retrato svg path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.1;
+  opacity: 0.75;
+}
+
+.retrato p {
+  position: relative;
+  background: #1a1a1a;
+  padding: 6px 8px;
+}
+
+.soCelular {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .gente {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gente > .retrato {
+    display: none;
+  }
+
+  .soCelular {
+    display: grid;
+    position: relative;
+    top: 0;
+    max-width: 240px;
+    margin-top: 14px;
+  }
+
+  .gente li.vez .nome {
+    transform: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .nome {
+    font-size: 30px;
+  }
+}

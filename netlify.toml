@@ -1,0 +1,32 @@
+# Netlify: o adaptador oficial do Next (OpenNext) é instalado sozinho no build.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Variáveis públicas por contexto. As privadas (Mailchimp) ficam no painel da Netlify,
+# com escopo só de produção, para que prévias nunca escrevam na lista real.
+[context.production.environment]
+  NEXT_PUBLIC_FORMULARIO = "netlify"
+
+[context.deploy-preview.environment]
+  NEXT_PUBLIC_FORMULARIO = "simulado"
+
+[context.branch-deploy.environment]
+  NEXT_PUBLIC_FORMULARIO = "simulado"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Regra geral de limite (300 pedidos por minuto por IP no site todo), a conferir na primeira prévia,
+# porque ainda não sabemos se convive com as rotas do Next. Por enquanto fica desligada.
+# [[redirects]]
+#   from = "/*"
+#   to = "/:splat"
+#   [redirects.rate_limit]
+#     window_limit = 300
+#     window_size = 60
+#     aggregate_by = ["ip", "domain"]

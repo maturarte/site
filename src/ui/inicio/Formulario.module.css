@@ -1,0 +1,355 @@
+.folha {
+  box-shadow: 0 0 0 100vmax #fff;
+  clip-path: inset(0 -100vmax);
+  background: #fff;
+  padding: clamp(28px, 5vw, 84px) 0;
+}
+
+.folha > h2 {
+  max-width: 11em;
+}
+
+.carta {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(48px, 6vw, 96px) 6vw;
+  margin-top: clamp(44px, 6vw, 88px);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px 32px;
+  align-content: start;
+}
+
+.campos > * {
+  grid-column: 1 / -1;
+}
+
+.campos > .meia {
+  grid-column: span 1;
+}
+
+.carta fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.carta legend,
+.rotulo {
+  font-weight: 700;
+  padding: 0;
+  display: block;
+}
+
+/* um verbo e um nome viram um selo */
+.perfis legend {
+  font: 400 clamp(28px, 2.9vw, 44px)/1.12 var(--fonte-titulo);
+  letter-spacing: -0.015em;
+  margin-bottom: 6px;
+}
+
+.verbos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.verbo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 2px 14px;
+  align-items: start;
+  align-content: start;
+  padding: 18px 18px 20px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--tinta);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.verbo input {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  border: 2px solid var(--tinta);
+  border-radius: 52% 48% 44% 56% / 48% 56% 44% 52%;
+  background: radial-gradient(circle, var(--tinta) 0 99%, #0000) no-repeat center / 0 0;
+  background-color: #fff;
+  transition: background-size 0.35s var(--calma);
+  cursor: pointer;
+}
+
+.verbo input:checked {
+  background-size: 16px 16px;
+}
+
+.verbo b {
+  font: 400 clamp(25px, 2.1vw, 33px)/1.12 var(--fonte-titulo);
+}
+
+.verbo small {
+  grid-column: 2;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.verbo:hover,
+.perfis[data-com-erro] .verbo {
+  box-shadow: inset 0 0 0 4px var(--tinta);
+}
+
+.verbo:has(:checked) {
+  background: var(--amarelo);
+}
+
+.verbo input:focus-visible {
+  outline: 0;
+}
+
+.verbo:has(:focus-visible) {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.lado {
+  display: grid;
+  gap: 30px;
+  align-content: start;
+  position: sticky;
+  top: 96px;
+  align-self: start;
+}
+
+.lado ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lado li {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.lado a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.legenda {
+  max-width: 24em;
+  margin-top: 12px;
+}
+
+.carta input:not([type="radio"], [type="checkbox"]),
+.carta textarea {
+  font: 400 20px/1.4 var(--fonte-texto);
+  color: inherit;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 0;
+  background: #fff;
+  border: 0;
+  border-bottom: 2px solid var(--tinta);
+  border-radius: 0;
+}
+
+.carta textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+
+.carta [aria-invalid="true"] {
+  border-bottom-width: 5px !important;
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 10px;
+}
+
+.opcoes label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 12px;
+  cursor: pointer;
+  background: linear-gradient(var(--amarelo), var(--amarelo)) no-repeat 0 100% / 100% 3px;
+  transition: background-size 0.35s var(--calma);
+}
+
+.opcoes input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.opcoes label:has(:checked) {
+  background-size: 100% 100%;
+  font-weight: 700;
+}
+
+.opcoes label:has(:checked)::before {
+  content: "✓";
+  margin-right: 8px;
+}
+
+.opcoes label:has(:focus-visible) {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.dicaDaIdade {
+  margin-top: 8px;
+}
+
+.caixa {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.caixa input {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  margin: 1px 0 0;
+  accent-color: var(--tinta);
+}
+
+.enviar {
+  justify-self: start;
+}
+
+.falta {
+  font-weight: 700;
+}
+
+.isca {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* depois do envio: o selo é carimbado */
+.feito {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 40px 6vw;
+  align-items: center;
+  margin-top: clamp(40px, 5vw, 72px);
+}
+
+.feito > div {
+  display: grid;
+  gap: 20px;
+}
+
+.feito:focus {
+  outline: 0;
+}
+
+.feito h3 {
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: 1.05;
+}
+
+.feito .carimbado {
+  max-width: 520px;
+  animation: carimbo 0.75s var(--calma) both;
+}
+
+/* o núcleo amarelo é sempre o primeiro traço do selo */
+.feito .carimbado > path:first-of-type {
+  animation: borra 1.3s 0.45s var(--calma) both;
+}
+
+.feito :global(.acao) {
+  justify-self: start;
+}
+
+@keyframes carimbo {
+  0% {
+    transform: scale(1.5) rotate(-9deg);
+    opacity: 0;
+  }
+
+  55% {
+    transform: scale(0.97);
+    opacity: 1;
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes borra {
+  from {
+    transform: scale(0.1);
+  }
+}
+
+@media (max-width: 860px) {
+  .folha {
+    padding: 32px 0;
+  }
+
+  .carta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+
+  /* no celular: a frase e o nome vêm primeiro, depois o selo, depois o resto */
+  .campos {
+    display: contents;
+  }
+
+  .perfis,
+  .campos > :nth-child(2) {
+    order: -2;
+  }
+
+  .lado {
+    order: -1;
+    position: static;
+  }
+
+  .lado .outros {
+    display: none;
+  }
+
+  .campos > .meia {
+    grid-column: 1 / -1;
+  }
+
+  .verbos,
+  .feito {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lado svg {
+    max-width: 260px;
+  }
+}

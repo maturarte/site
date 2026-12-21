@@ -1,0 +1,43 @@
+.carta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px 7vw;
+}
+
+.carta h2 {
+  position: sticky;
+  top: 120px;
+  align-self: start;
+}
+
+.corpo {
+  font-size: clamp(19px, 1.6vw, 23px);
+  display: grid;
+  gap: 1.2em;
+  max-width: 31em;
+}
+
+/* sobre o preto, o traço é amarelo e fino; ao passar o mouse, vira bloco */
+.corpo :global(.acao) {
+  --marca: var(--amarelo);
+  background-position: 10px 88%;
+  background-size: calc(100% - 20px) 3px;
+}
+
+.corpo :global(.acao):hover,
+.corpo :global(.acao):focus-visible {
+  color: var(--tinta);
+  background-position: 0 78%;
+  background-size: 100% 100%;
+}
+
+@media (max-width: 860px) {
+  .carta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carta h2 {
+    position: relative;
+    top: 0;
+  }
+}

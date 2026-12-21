@@ -1,0 +1,25 @@
+.frase {
+  font-size: clamp(34px, 5vw, 76px);
+  line-height: 1.14;
+  max-width: 17em;
+}
+
+.frase span {
+  color: #555;
+  transition: color 0.5s;
+}
+
+.frase span.lida {
+  color: var(--tinta);
+}
+
+.dado {
+  margin: clamp(48px, 7vw, 104px) 0 0 auto;
+  max-width: 33em;
+}
+
+.dado small {
+  display: block;
+  font-size: 16px;
+  margin-top: 8px;
+}

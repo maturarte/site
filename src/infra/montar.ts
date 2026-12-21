@@ -1,0 +1,57 @@
+import type { ContadorDiario, ListaDeContatos, RepositorioDeLeituras } from "../aplicacao/portas";
+import { lerAmbiente } from "./ambiente";
+import { contadorEmBlobs, leiturasEmBlobs, lojaDoContexto } from "./blobs";
+import { contextoAtual } from "./contexto";
+import { LEITURAS_DE_EXEMPLO } from "./exemplos";
+import { listaDesligada } from "./lista-desligada";
+import { criarListaMailchimp } from "./mailchimp";
+import { contadorEmMemoria, leiturasEmMemoria } from "./memoria";
+import { relogioDeSaoPaulo } from "./relogio";
+
+/** Ponto único onde as portas ganham implementação. */
+
+let contadorLocal: ContadorDiario | undefined;
+
+function montarLista(): ListaDeContatos {
+  const { mailchimp } = lerAmbiente();
+  return mailchimp ? criarListaMailchimp(mailchimp) : listaDesligada;
+}
+
+function montarContador(): ContadorDiario {
+  const loja = lojaDoContexto("contadores");
+  if (loja) return contadorEmBlobs(loja);
+  contadorLocal ??= contadorEmMemoria();
+  return contadorLocal;
+}
+
+export function dependenciasDaLista() {
+  return {
+    lista: montarLista(),
+    contador: montarContador(),
+    relogio: relogioDeSaoPaulo,
+    limiteDiario: lerAmbiente().limiteDiario,
+  };
+}
+
+/**
+ * No ar, só o que a equipe cadastrou (ou nada, se a loja falhar).
+ * Fora do ar, se a loja estiver vazia, os textos de exemplo, para a página não ficar em branco.
+ */
+export function montarRepositorioDeLeituras(): RepositorioDeLeituras {
+  const noAr = contextoAtual() === "production";
+  const loja = lojaDoContexto("leituras");
+  const exemplos = leiturasEmMemoria(LEITURAS_DE_EXEMPLO);
+  if (!loja) return noAr ? leiturasEmMemoria([]) : exemplos;
+  const guardadas = leiturasEmBlobs(loja);
+  return {
+    async todas() {
+      try {
+        const lista = await guardadas.todas();
+        return lista.length || noAr ? lista : exemplos.todas();
+      } catch (erro) {
+        console.error("Não foi possível ler as leituras.", erro instanceof Error ? erro.message : erro);
+        return noAr ? [] : exemplos.todas();
+      }
+    },
+  };
+}
