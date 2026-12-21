@@ -1,0 +1,148 @@
+.oficio {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px 6vw;
+  padding-block: clamp(48px, 7vw, 104px);
+  align-items: start;
+}
+
+.oficio:nth-of-type(even) {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.oficio:nth-of-type(even) .prova {
+  order: -1;
+}
+
+.oficio h3 {
+  font-size: clamp(32px, 3.6vw, 54px);
+  line-height: 1.08;
+}
+
+.texto p {
+  margin: 16px 0 14px;
+  max-width: 27em;
+}
+
+.prova {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(29px, 3.9vw, 60px);
+  line-height: 1.3;
+}
+
+/* rascunho que se corrige e traço que se desenha, uma vez */
+.prova del {
+  text-decoration: none;
+  color: #555;
+  background: linear-gradient(var(--tinta), var(--tinta)) no-repeat 0 56% / 100% 3px;
+  transition: background-size 0.7s 0.2s var(--calma);
+}
+
+.prova ins {
+  text-decoration: none;
+  background: linear-gradient(var(--amarelo), var(--amarelo)) no-repeat 0 80% / 100% 38%;
+  transition: background-size 0.8s 0.9s var(--calma);
+}
+
+.espera del {
+  background-size: 0 3px;
+}
+
+.espera ins {
+  background-size: 0 38%;
+}
+
+.prova svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.prova svg path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 2.6s var(--calma);
+}
+
+.prova svg .cheio {
+  fill: #fff;
+}
+
+.espera svg path {
+  stroke-dashoffset: 1;
+}
+
+.prova dl {
+  margin: 0;
+  display: grid;
+  gap: clamp(22px, 2.6vw, 38px);
+}
+
+.prova dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 4px 3vw;
+  align-items: baseline;
+}
+
+.prova .cab {
+  font: 700 16px/1.4 var(--fonte-texto);
+}
+
+.prova dt {
+  font: 500 18px/1.4 var(--fonte-texto);
+  color: var(--apoio);
+}
+
+.prova .cab dt {
+  font: inherit;
+  color: inherit;
+}
+
+.prova dd {
+  margin: 0;
+  font-size: clamp(25px, 2.7vw, 42px);
+  line-height: 1.25;
+}
+
+.prova .cab dd {
+  font: inherit;
+}
+
+@media (max-width: 860px) {
+  .oficio,
+  .oficio:nth-of-type(even) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .oficio:nth-of-type(even) .prova {
+    order: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .prova dl div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prova dl .cab {
+    display: block;
+  }
+
+  .prova .cab dt,
+  .prova .cab dd {
+    display: inline;
+  }
+}
+
+@media (max-width: 380px) {
+  .oficio h3 {
+    font-size: 28px;
+  }
+
+  .prova {
+    font-size: 25px;
+  }
+}

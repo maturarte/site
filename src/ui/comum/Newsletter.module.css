@@ -1,0 +1,121 @@
+.secao {
+  background: var(--amarelo);
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 4vw;
+  max-width: 980px;
+  margin-top: 52px;
+}
+
+.form label {
+  font-weight: 700;
+  display: grid;
+  gap: 4px;
+}
+
+.form input:not([type="checkbox"]) {
+  font: 400 22px var(--fonte-texto);
+  height: 56px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid var(--tinta);
+  border-radius: 0;
+  padding: 0;
+  width: 100%;
+  color: inherit;
+}
+
+.form input[aria-invalid="true"] {
+  border-bottom-width: 6px;
+}
+
+.form .ok {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 14px;
+  font-weight: 400;
+  align-items: flex-start;
+}
+
+.form .ok input {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--tinta);
+}
+
+.form > :global(.acao) {
+  justify-self: start;
+}
+
+.resposta {
+  grid-column: 1 / -1;
+}
+
+.isca {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.rodape {
+  margin-top: clamp(90px, 12vw, 180px);
+  display: grid;
+  gap: 40px;
+}
+
+.rodape > svg {
+  width: 100%;
+  display: block;
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 5vw;
+  font-size: 16px;
+}
+
+.colunas p,
+.colunas ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.colunas li {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.colunas a,
+.colunas :global(.lk) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.colunas .legal {
+  margin-top: 12px;
+}
+
+@media (max-width: 860px) {
+  .secao {
+    padding-bottom: 112px;
+  }
+
+  .form,
+  .colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

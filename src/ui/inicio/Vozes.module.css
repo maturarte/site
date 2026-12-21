@@ -1,0 +1,55 @@
+.trilho {
+  display: flex;
+  gap: 6vw;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-top: 40px;
+  scrollbar-width: none;
+}
+
+.trilho::-webkit-scrollbar {
+  display: none;
+}
+
+.trilho figure {
+  margin: 0;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: clamp(60px, 11vw, 170px) minmax(0, 1fr);
+  gap: 18px 4vw;
+  align-items: start;
+}
+
+.trilho svg {
+  width: 100%;
+  fill: var(--amarelo);
+}
+
+.trilho blockquote {
+  margin: 0;
+  font-size: clamp(30px, 4.2vw, 62px);
+  line-height: 1.14;
+}
+
+.trilho figcaption {
+  grid-column: 2;
+}
+
+.botoes {
+  margin-top: 28px;
+}
+
+@media (max-width: 860px) {
+  .trilho figure {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trilho svg {
+    width: 56px;
+  }
+
+  .trilho figcaption {
+    grid-column: auto;
+  }
+}

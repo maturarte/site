@@ -1,0 +1,119 @@
+.abre {
+  min-height: calc(100svh - 76px);
+  padding-block: clamp(24px, 4vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px 4vw;
+  align-items: center;
+  overflow: clip;
+  z-index: 1;
+}
+
+.lead {
+  max-width: 31em;
+  margin: clamp(20px, 2.4vw, 36px) 0 20px;
+  font-size: clamp(18px, 1.4vw, 21px);
+}
+
+.gravura {
+  position: relative;
+  width: min(100%, 62svh);
+  margin-inline: auto;
+}
+
+.aneis {
+  display: block;
+  width: 124%;
+  margin: -9% -12% -13%;
+  overflow: visible;
+}
+
+.aneis path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: risco 1.5s var(--calma) both;
+  animation-delay: calc(var(--i) * 22ms);
+}
+
+@keyframes risco {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.idade {
+  display: grid;
+  gap: 4px;
+  max-width: 470px;
+  margin-inline: auto;
+  position: relative;
+  background: #fff;
+  padding: 10px 18px;
+}
+
+.idade label {
+  font-weight: 700;
+}
+
+.idade output {
+  font-size: 16px;
+  color: var(--apoio);
+}
+
+.idade input {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: linear-gradient(var(--tinta), var(--tinta)) no-repeat center / 100% 2px;
+  margin: 0;
+  cursor: grab;
+}
+
+.idade input::-webkit-slider-thumb {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--tinta);
+  border-radius: 52% 48% 44% 56% / 48% 56% 44% 52%;
+  background: var(--amarelo);
+}
+
+.idade input::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--tinta);
+  border-radius: 52% 48% 44% 56% / 48% 56% 44% 52%;
+  background: var(--amarelo);
+}
+
+/* a tinta: uma só gota, que nasce no centro da gravura e cresce com a leitura */
+.gota {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 1600px;
+  margin: -800px 0 0 -800px;
+  z-index: 0;
+  pointer-events: none;
+  fill: var(--amarelo);
+  opacity: 0;
+}
+
+.gota[data-pronta] {
+  opacity: 1;
+}
+
+@media (max-width: 860px) {
+  .abre {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .idade {
+    padding-inline: 0;
+    max-width: none;
+  }
+}

@@ -1,0 +1,302 @@
+.cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px var(--lado);
+  background: #fff;
+  transition: padding 0.35s var(--calma);
+}
+
+.curto {
+  padding-block: 4px;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  width: 176px;
+  transition: width 0.35s var(--calma);
+}
+
+.curto .marca {
+  width: 142px;
+}
+
+.marca svg {
+  display: block;
+  width: 100%;
+}
+
+.abrir {
+  display: none;
+}
+
+.lista {
+  display: flex;
+  gap: clamp(18px, 2.4vw, 38px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.lista a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  background: linear-gradient(var(--amarelo), var(--amarelo)) no-repeat 0 72% / 0 9px;
+  transition: background-size 0.4s var(--calma);
+}
+
+.lista a:hover,
+.lista a[aria-current="page"] {
+  background-size: 100% 9px;
+}
+
+.lista .fale {
+  font-weight: 700;
+  padding-inline: 14px;
+  background-size: 100% 100%;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.lista .fale:hover {
+  background-size: 100% 0;
+  background-color: var(--tinta);
+  color: #fff;
+}
+
+.numero,
+.lista small,
+.pe,
+.gotaDoMenu {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  .lista a {
+    white-space: nowrap;
+  }
+}
+
+/* menu do celular: sumário numerado, com descrição, "você está aqui" e atalho do WhatsApp */
+@media (max-width: 860px) {
+  .abrir {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 700 17px var(--fonte-texto);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 2px;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .abrir i {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 52% 48% 44% 56% / 48% 56% 44% 52%;
+    background: var(--amarelo);
+    box-shadow: inset 0 0 0 2px var(--tinta);
+    transition:
+      transform 0.4s var(--calma),
+      background-color 0.3s;
+  }
+
+  .abrir[aria-expanded="true"] i {
+    background: var(--tinta);
+    transform: rotate(90deg) scale(0.85);
+  }
+
+  .menu {
+    display: none;
+  }
+
+  .aberto {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0;
+    background: var(--papel);
+    padding: 84px var(--lado) max(28px, env(safe-area-inset-bottom));
+    z-index: -1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    isolation: isolate;
+  }
+
+  .aberto .lista {
+    display: block;
+    font: inherit;
+    border-top: 2px solid var(--tinta);
+  }
+
+  .aberto li {
+    position: relative;
+    animation: sobe 0.5s var(--calma) both;
+    animation-delay: calc(var(--k) * 55ms + 40ms);
+  }
+
+  /* cada linha se desenha, como os traços da página */
+  .aberto li::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--tinta);
+    transform-origin: left;
+    animation: traco 0.8s var(--calma) both;
+    animation-delay: calc(var(--k) * 70ms + 120ms);
+  }
+
+  .aberto .lista a,
+  .aberto .lista .fale {
+    display: grid;
+    grid-template-columns: 2.2em minmax(0, 1fr);
+    gap: 4px 10px;
+    align-items: baseline;
+    min-height: 0;
+    padding: 13px 10px 15px;
+    margin-inline: -10px;
+    font-weight: 400;
+    color: var(--tinta);
+    background: linear-gradient(var(--amarelo), var(--amarelo)) no-repeat 0 100% / 100% 0;
+    transition: background-size 0.4s var(--calma);
+    white-space: normal;
+  }
+
+  .aberto .lista a:active,
+  .aberto .lista a:focus-visible,
+  .aberto .lista a[aria-current] {
+    background-size: 100% 100%;
+  }
+
+  .aberto .lista .fale:hover {
+    background-color: transparent;
+    color: inherit;
+  }
+
+  .aberto .numero {
+    display: block;
+    font: 400 19px/1 var(--fonte-titulo);
+  }
+
+  .aberto .titulo {
+    font: 400 clamp(31px, 8.6vw, 40px)/1.05 var(--fonte-titulo);
+    letter-spacing: -0.015em;
+  }
+
+  /* Fale conosco já vem marcado */
+  .aberto .fale .titulo {
+    justify-self: start;
+    background: linear-gradient(var(--amarelo), var(--amarelo)) no-repeat 0 82% / 100% 36%;
+  }
+
+  .aberto .lista small {
+    display: block;
+    grid-column: 2;
+    font: 400 16px/1.4 var(--fonte-texto);
+    color: var(--apoio);
+  }
+
+  .aberto .lista a[aria-current] small {
+    color: var(--tinta);
+  }
+
+  .aberto .lista a[aria-current] small::after {
+    content: "  · você está aqui";
+    font-weight: 700;
+  }
+
+  .aberto .pe {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 24px;
+    animation: sobe 0.5s 0.36s var(--calma) both;
+  }
+
+  .aberto .pe > p {
+    font-size: 16px;
+    color: var(--apoio);
+  }
+
+  .pe > a:last-child {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .atalho {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .atalho i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #25d366;
+  }
+
+  .atalho svg {
+    width: 52px;
+    height: 52px;
+    padding: 7px;
+  }
+
+  .aberto .gotaDoMenu {
+    display: block;
+    position: fixed;
+    right: -150px;
+    bottom: -185px;
+    width: 360px;
+    height: 360px;
+    fill: var(--amarelo);
+    z-index: -1;
+    pointer-events: none;
+    animation: pinga 0.9s var(--calma) both;
+  }
+}
+
+@keyframes sobe {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes traco {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes pinga {
+  from {
+    transform: scale(0.4) rotate(-30deg);
+  }
+}

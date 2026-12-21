@@ -1,0 +1,68 @@
+.wa {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  transition:
+    transform 0.5s var(--calma),
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+.fora {
+  transform: translateY(90px);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.wa i {
+  display: block;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #25d366;
+  box-shadow: 0 2px 10px #0004;
+}
+
+.wa svg {
+  width: 62px;
+  height: 62px;
+  display: block;
+  padding: 8px;
+}
+
+.wa span {
+  background: #fff;
+  padding: 11px 16px;
+  font-weight: 700;
+  box-shadow: 0 2px 10px #0003;
+  transition:
+    opacity 0.4s,
+    transform 0.4s var(--calma);
+}
+
+.wa:not(.fala) span {
+  opacity: 0;
+  transform: translateX(16px);
+  visibility: hidden;
+}
+
+.wa:hover span,
+.wa:focus-visible span {
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+
+/* no celular, o botão não fica por cima de quem está preenchendo, nem do menu aberto */
+@media (max-width: 860px) {
+  :global(body:has(form :focus-visible)) .wa,
+  :global(html[data-menu-aberto]) .wa {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
