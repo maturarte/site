@@ -1,6 +1,6 @@
-import type { Faixa } from "@/dominio/idade";
-import type { Leitura } from "@/dominio/leitura";
-import type { Perfil } from "@/dominio/perfil";
+import type { Faixa } from "../dominio/idade";
+import type { Leitura } from "../dominio/leitura";
+import type { Perfil } from "../dominio/perfil";
 
 /** Uma pessoa que pediu para receber e-mails. Sempre com confirmação dupla. */
 export type PessoaNaLista = {

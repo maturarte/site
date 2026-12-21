@@ -1,5 +1,5 @@
-import type { ContadorDiario, RepositorioDeLeituras } from "@/aplicacao/portas";
-import type { Leitura } from "@/dominio/leitura";
+import type { ContadorDiario, RepositorioDeLeituras } from "../aplicacao/portas";
+import type { Leitura } from "../dominio/leitura";
 
 export function contadorEmMemoria(): ContadorDiario {
   const contagem = new Map<string, number>();

@@ -1,0 +1,49 @@
+.sumario {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 40px 6vw;
+  margin-top: 56px;
+}
+
+.sumario figure {
+  margin: 0;
+}
+
+.sumario h3 {
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.12;
+}
+
+.sumario figcaption {
+  padding-top: 18px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.sumario ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 34px;
+  align-content: start;
+}
+
+.sumario ol h3 {
+  font-size: clamp(23px, 2vw, 30px);
+}
+
+.vazio {
+  margin-top: 32px;
+  max-width: 32em;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+@media (max-width: 860px) {
+  .sumario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

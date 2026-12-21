@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ListaDeContatos, PessoaNaLista, SituacaoNaLista } from "@/aplicacao/portas";
+import type { ListaDeContatos, PessoaNaLista, SituacaoNaLista } from "../aplicacao/portas";
 
 /**
  * Lista de e-mails no Mailchimp, pela API de marketing (v3), sem SDK.

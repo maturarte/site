@@ -7,7 +7,7 @@ import { Newsletter } from "@/ui/comum/Newsletter";
 import { Politica } from "@/ui/comum/Politica";
 import { PoliticaTexto } from "@/ui/comum/PoliticaTexto";
 import { ProvedorDaPonte } from "@/ui/comum/Ponte";
-import { texto, titulo } from "@/ui/fontes";
+import { texto, textoItalico, titulo } from "@/ui/fontes";
 import "@/ui/globais.css";
 
 const DESCRICAO = "A Maturarte apoia pessoas com mais de 50 anos a começar ou retomar a carreira nas artes visuais e na literatura.";
@@ -39,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function Raiz({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`}>
+    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable} ${textoItalico.variable}`}>
       <body>
         <ProvedorDaPonte>
           <a className="pular" href="#conteudo" data-fora-do-menu>

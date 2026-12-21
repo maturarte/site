@@ -1,4 +1,4 @@
-import type { Leitura } from "@/dominio/leitura";
+import type { Leitura } from "../dominio/leitura";
 
 /**
  * Textos de exemplo, só para desenvolvimento e prévias, enquanto o painel não tem nada.

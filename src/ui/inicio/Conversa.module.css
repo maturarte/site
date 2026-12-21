@@ -40,6 +40,7 @@
 }
 
 .previa q {
+  font-family: var(--f-texto-italico), var(--fonte-texto);
   font-style: italic;
   quotes: "“" "”";
 }

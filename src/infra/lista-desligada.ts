@@ -1,4 +1,4 @@
-import type { ListaDeContatos } from "@/aplicacao/portas";
+import type { ListaDeContatos } from "../aplicacao/portas";
 
 /** Sem chave do Mailchimp (desenvolvimento e prévias), nada sai do site. */
 export const listaDesligada: ListaDeContatos = {

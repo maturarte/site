@@ -1,4 +1,4 @@
-import type { ContadorDiario, ListaDeContatos, RepositorioDeLeituras } from "@/aplicacao/portas";
+import type { ContadorDiario, ListaDeContatos, RepositorioDeLeituras } from "../aplicacao/portas";
 import { lerAmbiente } from "./ambiente";
 import { contadorEmBlobs, leiturasEmBlobs, lojaDoContexto } from "./blobs";
 import { contextoAtual } from "./contexto";

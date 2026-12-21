@@ -237,6 +237,21 @@
     color: var(--apoio);
   }
 
+  /* os links do pé seguem as linhas do sumário: sem sublinhado, e marcam-se em amarelo ao toque */
+  .aberto .pe a {
+    text-decoration: none;
+    padding: 13px 10px 15px;
+    margin-inline: -10px;
+    color: var(--tinta);
+    background: linear-gradient(var(--amarelo), var(--amarelo)) no-repeat 0 100% / 100% 0;
+    transition: background-size 0.4s var(--calma);
+  }
+
+  .aberto .pe a:active,
+  .aberto .pe a:focus-visible {
+    background-size: 100% 100%;
+  }
+
   .pe > a:last-child {
     min-height: 44px;
     display: inline-flex;

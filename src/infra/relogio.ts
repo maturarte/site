@@ -1,4 +1,4 @@
-import type { Relogio } from "@/aplicacao/portas";
+import type { Relogio } from "../aplicacao/portas";
 
 const DIA_EM_SAO_PAULO = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Sao_Paulo",

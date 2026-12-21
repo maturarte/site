@@ -15,11 +15,21 @@ export const titulo = localFont({
 });
 
 export const texto = localFont({
-  src: [
-    { path: "./fontes/montserrat-latin-wght-normal.woff2", weight: "100 900", style: "normal" },
-    { path: "./fontes/montserrat-latin-wght-italic.woff2", weight: "100 900", style: "italic" },
-  ],
+  src: "./fontes/montserrat-latin-wght-normal.woff2",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
   variable: "--f-texto",
+  fallback: ["system-ui", "sans-serif"],
+});
+
+/** O itálico só aparece na prévia da mensagem da conversa: não é pré-carregado. */
+export const textoItalico = localFont({
+  src: "./fontes/montserrat-latin-wght-italic.woff2",
+  weight: "100 900",
+  style: "italic",
+  display: "swap",
+  preload: false,
+  variable: "--f-texto-italico",
   fallback: ["system-ui", "sans-serif"],
 });

@@ -5,7 +5,7 @@ export const esquemaLeitura = z.object({
   id: z.string().min(1).max(64),
   titulo: z.string().trim().min(1).max(200),
   link: z.url({ protocol: /^https$/ }),
-  capa: z.url({ protocol: /^https?$/ }).nullable(),
+  capa: z.url({ protocol: /^https$/ }).nullable(),
   visivel: z.boolean(),
   ordem: z.number().int(),
 });

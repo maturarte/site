@@ -35,6 +35,7 @@ const cabecalhosDeSeguranca = [
 
 const config: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: true,
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,

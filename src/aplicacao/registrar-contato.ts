@@ -1,5 +1,5 @@
-import { lerContato } from "@/dominio/contato";
-import { telefoneInternacional } from "@/dominio/telefone";
+import { lerContato } from "../dominio/contato";
+import { telefoneInternacional } from "../dominio/telefone";
 import type { ContadorDiario, ListaDeContatos, Relogio } from "./portas";
 
 export type DependenciasDoContato = {

@@ -1,6 +1,6 @@
 import { getStore, type Store } from "@netlify/blobs";
-import type { ContadorDiario, RepositorioDeLeituras } from "@/aplicacao/portas";
-import { esquemaLeitura, type Leitura } from "@/dominio/leitura";
+import type { ContadorDiario, RepositorioDeLeituras } from "../aplicacao/portas";
+import { capaAceita, esquemaLeitura, type Leitura } from "../dominio/leitura";
 import { nomeDaLoja } from "./contexto";
 
 /** A loja do contexto atual, ou null fora da Netlify. */
@@ -41,8 +41,13 @@ export function leiturasEmBlobs(loja: Store): RepositorioDeLeituras {
       if (!Array.isArray(guardadas)) return [];
       return guardadas.flatMap((item) => {
         const lido = esquemaLeitura.safeParse(item);
-        if (!lido.success) console.warn("Leitura guardada fora do formato foi ignorada.");
-        return lido.success ? [lido.data] : [];
+        if (!lido.success) {
+          console.warn("Leitura guardada fora do formato foi ignorada.");
+          return [];
+        }
+        // Capa de outro endereço não aparece (a política de conteúdo também a bloquearia).
+        const { capa } = lido.data;
+        return [{ ...lido.data, capa: capa && capaAceita(capa) ? capa : null }];
       });
     },
   };

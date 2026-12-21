@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Formulários</title>
+  </head>
+  <body>
+    <!--
+      Declaração do formulário de contato para a Netlify Forms, lida no build.
+      O site envia para este endereço, por fetch, com os mesmos campos.
+      Sem campo de assunto de propósito: o assunto do aviso por e-mail é fixo, no painel da Netlify.
+    -->
+    <form name="contato" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="contato" />
+      <input name="bot-field" />
+      <input name="perfil" />
+      <input name="nome" />
+      <input name="email" type="email" />
+      <input name="fone" />
+      <input name="empresa" />
+      <input name="cargo" />
+      <input name="cidade" />
+      <input name="idade" />
+      <input name="ja" />
+      <input name="quer" />
+      <textarea name="mensagem"></textarea>
+      <input name="avisos" />
+      <input name="politica" />
+    </form>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-import { numeroDeWhatsAppValido } from "@/dominio/whatsapp";
+import { numeroDeWhatsAppValido } from "../dominio/whatsapp";
 
 /**
  * Configuração que o navegador também vê. Só entra aqui o que pode ser público.

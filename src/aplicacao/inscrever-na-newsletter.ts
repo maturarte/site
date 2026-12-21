@@ -1,4 +1,4 @@
-import { esquemaInscricao } from "@/dominio/newsletter";
+import { esquemaInscricao } from "../dominio/newsletter";
 import type { ContadorDiario, ListaDeContatos, Relogio } from "./portas";
 
 export type DependenciasDaNewsletter = {
