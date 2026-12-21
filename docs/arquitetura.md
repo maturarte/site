@@ -1,0 +1,68 @@
+# Arquitetura
+
+## Camadas
+
+O código segue uma arquitetura em camadas, com as dependências apontando para dentro: as regras de negócio não conhecem framework, hospedagem nem serviços externos.
+
+| Camada | Pasta | Responsabilidade |
+| --- | --- | --- |
+| Domínio | `src/dominio` | Regras e validação (Zod): perfis, faixas de idade, telefone, e-mail, contato, newsletter, frase do WhatsApp, leituras |
+| Aplicação | `src/aplicacao` | Casos de uso (`registrarContato`, `inscreverNaNewsletter`, `listarLeituras`) e as portas que eles usam (`portas.ts`) |
+| Infraestrutura | `src/infra` | Adaptadores das portas: Mailchimp, Netlify Blobs, memória, relógio e leitura do ambiente; a composição fica em `montar.ts` |
+| Interface | `src/ui` | Componentes React e estilos |
+| Rotas | `src/app` | Páginas, API, sitemap e robots do Next; ligam a interface aos casos de uso |
+
+Regras conferidas pelo ESLint:
+
+- `dominio` e `aplicacao` não importam Next, React, Netlify, `infra`, `ui` nem `app`.
+- `dominio` não importa `aplicacao`.
+- As camadas internas usam caminhos relativos, para que as funções da Netlify sejam empacotadas sem depender dos atalhos do TypeScript.
+
+## Fluxos
+
+### Formulário de contato
+
+1. O navegador valida os campos com as mesmas regras do domínio e envia para o Netlify Forms (`public/__forms.html` declara o formulário).
+2. A Netlify filtra spam (campo isca `bot-field` e filtro automático) e guarda o envio.
+3. O aviso por e-mail para a equipe é configurado no painel da Netlify, com assunto fixo.
+4. Cada envio verificado dispara `netlify/functions/formulario.mts`, que chama `registrarContato`.
+5. O caso de uso valida de novo, segue só se a pessoa marcou a caixa de avisos, aplica o limite diário e inscreve a pessoa no Mailchimp como `pending` (confirmação dupla). Perfil, faixa de idade e origem viram etiquetas.
+
+### Newsletter
+
+1. O formulário envia JSON para `POST /api/newsletter`.
+2. Na borda, `netlify/edge-functions/limite.ts` limita a 10 pedidos por minuto por IP.
+3. A rota confere a origem do pedido, o tipo de conteúdo, o tamanho máximo (2 KB) e um campo isca.
+4. `inscreverNaNewsletter` valida, aplica o limite diário e inscreve com confirmação dupla.
+5. A resposta é a mesma para e-mail novo ou já inscrito, para não revelar quem está na lista.
+
+### Leituras do Substack
+
+1. As leituras ficam no Netlify Blobs, numa loja por contexto de deploy (`leituras-production`, `leituras-deploy-preview` e assim por diante), para que prévias não alterem a produção.
+2. `listarLeituras` devolve só as visíveis, na ordem definida.
+3. `src/app/dados.ts` guarda o resultado em cache (`'use cache'` com `cacheLife('days')`) sob a marca `leituras`, que pode ser renovada sem novo deploy.
+4. Fora de produção, sem dados cadastrados, o site mostra leituras de exemplo (`src/infra/exemplos.ts`).
+
+Links e capas só são aceitos em `https` e de endereços do Substack. As capas são exibidas em preto e branco.
+
+## Segurança
+
+- **Cabeçalhos** (`next.config.ts`): Content-Security-Policy restrita ao próprio site e às imagens do Substack, HSTS de dois anos com subdomínios, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `X-Frame-Options: DENY` e `Permissions-Policy`. A API responde sem cache e com `noindex`.
+- **Entradas:** toda entrada passa por esquemas Zod, no navegador e no servidor.
+- **Segredos:** chaves do Mailchimp só nas variáveis da Netlify, com escopo de produção. Prévias simulam o envio e nunca escrevem na lista real.
+- **Ambiente:** `src/infra/ambiente.ts` valida as variáveis. Uma variável malformada desliga a integração, e o log registra só o nome do campo, nunca o valor.
+- **Limites:** por IP na borda (newsletter) e por dia na lista (contador no Netlify Blobs com escrita condicional), para proteger a cota do Mailchimp.
+- **Dependências:** versões fixas (`save-exact`), auditoria no CI e actions fixadas por SHA.
+
+## Acessibilidade e desempenho
+
+- Verificação WCAG 2.2 AA com axe nos testes de ponta a ponta, no computador e no celular.
+- Navegação por teclado, link para pular ao conteúdo, foco visível e respeito a `prefers-reduced-motion`.
+- Páginas estáticas, fontes locais com pré-carregamento e animações em SVG e CSS, sem bibliotecas de animação.
+
+## Testes
+
+| Tipo | Onde | Cobre |
+| --- | --- | --- |
+| Unidade | `src/**/*.test.ts` | Regras do domínio, casos de uso, adaptadores (Mailchimp e Blobs) e geometria das ilustrações |
+| Ponta a ponta | `testes/e2e` | Página inicial, formulários, menu do celular, índice de textos e acessibilidade, em 1440×900 e Pixel 7 |

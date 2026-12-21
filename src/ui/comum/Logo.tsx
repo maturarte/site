@@ -1,4 +1,4 @@
-/** Wordmark provisório "Maturarte", até o logo oficial chegar. Desenho do protótipo V2. */
+/** Wordmark "Maturarte" em SVG. É o único ponto de troca do logo no site. */
 const LETRAS_INICIO = [
   "M30 12h13v288h-13z",
   "M0 12h66v13h-66z",

@@ -2,8 +2,8 @@ import { EMAIL_DE_CONTATO } from "@/config/publico";
 import css from "./Politica.module.css";
 
 /**
- * Política de privacidade em linguagem simples. Rascunho para revisão jurídica:
- * CNPJ, encarregado, prazos e data entram quando a equipe confirmar.
+ * Política de privacidade em linguagem simples, usada na janela lateral e na página /privacidade.
+ * O e-mail de contato vem de NEXT_PUBLIC_EMAIL_CONTATO.
  */
 export function PoliticaTexto({ Titulo = "h2", id = "pol-t" }: { Titulo?: "h1" | "h2"; id?: string }) {
   const Sub = Titulo === "h1" ? "h2" : "h3";
