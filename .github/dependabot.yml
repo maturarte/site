@@ -7,6 +7,17 @@ updates:
       day: monday
       timezone: America/Sao_Paulo
     open-pull-requests-limit: 5
+    # Saltos que a stack não aceita ainda; subir à mão quando os pares acompanharem.
+    ignore:
+      # O servidor roda Node 24: os tipos acompanham a mesma versão maior.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # O typescript-eslint do eslint-config-next aceita TypeScript abaixo de 6.1.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Os plugins react, jsx-a11y e import ainda não aceitam ESLint 10.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
     groups:
       next-e-react:
         patterns: ["next", "react", "react-dom", "eslint-config-next", "@types/react", "@types/react-dom"]
