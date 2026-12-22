@@ -54,6 +54,7 @@ Links e capas só são aceitos em `https` e de endereços do Substack. As capas 
 - **Ambiente:** `src/infra/ambiente.ts` valida as variáveis. Uma variável malformada desliga a integração, e o log registra só o nome do campo, nunca o valor.
 - **Lista de e-mails:** inscrição direta, sem e-mail de confirmação, só para quem marca a caixa de autorização. Quem tinha saído da lista e pede de novo recebe a confirmação do Mailchimp, como a plataforma exige.
 - **Limites:** por IP na borda (rotas da API) e por dia na lista (contador no Netlify Blobs com escrita condicional), para proteger a cota do Mailchimp. Se o Blobs não responder em 3 segundos, a inscrição segue sem o contador, e o log registra o motivo e quantos pedidos ao Blobs ficaram sem resposta.
+- **Blobs e o fetch do Next:** os pedidos ao Blobs usam o fetch original do Next, marcado como interno e com prazo (`fetchForaDoCacheDoNext`, em `src/infra/blobs.ts`). O fetch do Next duplica o corpo das respostas de GET, e o descarte de um 404 pelo cliente do Blobs ficaria esperando a cópia para sempre.
 - **Dependências:** versões fixas (`save-exact`), auditoria no CI e actions fixadas por SHA.
 
 ## Acessibilidade e desempenho

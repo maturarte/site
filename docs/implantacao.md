@@ -32,7 +32,7 @@ As variáveis `NEXT_PUBLIC_*` entram no código durante o build. Variáveis do s
 | `NEXT_PUBLIC_EMAIL_CONTATO` | Netlify | E-mail público da equipe, exibido no rodapé, no contato e na política de privacidade |
 | `NEXT_PUBLIC_CNPJ` | Netlify | CNPJ da Maturarte, com ou sem pontuação. Vazio ou inválido, o CNPJ não aparece no rodapé nem na política |
 | `NEXT_PUBLIC_FORMULARIO` | `netlify.toml` | `netlify` em produção e `simulado` nas prévias. Não cadastre no painel |
-| `MAILCHIMP_API_KEY` | Netlify, escopo de produção | Chave da API do Mailchimp (secreta) |
+| `MAILCHIMP_API_KEY` | Netlify, só produção | Chave da API do Mailchimp. Marque **Contains secret values** e preencha apenas o campo **Live app (Production)**, para que prévias e branches nunca escrevam na lista real |
 | `MAILCHIMP_LIST_ID` | Netlify, escopo de produção | ID do público (a API ainda chama o público de "list") |
 | `MAILCHIMP_LIMITE_DIARIO` | Netlify, escopo de produção | Opcional. Máximo de inscrições novas por dia (padrão 40) |
 
