@@ -50,7 +50,10 @@ export function Fazemos() {
       <div className={css.oficio}>
         <div className={css.texto}>
           <h3>Projetos e formação</h3>
-          <p>A gente escreve o seu projeto para leis de incentivo, ou te ensina a escrever. Começa por traduzir a língua do edital.</p>
+          <p>
+            A gente escreve o seu projeto para leis de incentivo, ou te ensina a escrever. Começa por traduzir a língua do edital. A&nbsp;gente também dá workshops,
+            palestras e cursos, online e presenciais.
+          </p>
         </div>
         <Prova>
           <dl>

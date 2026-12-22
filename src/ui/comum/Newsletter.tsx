@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CNPJ } from "@/config/publico";
+import { CNPJ, INSTAGRAM } from "@/config/publico";
 import { canais } from "./canais";
 import { FormularioDaNewsletter } from "./FormularioDaNewsletter";
 import { IconeSaida, IconeTopo } from "./icones";
@@ -21,6 +21,13 @@ export function Newsletter() {
   return (
     <section id="newsletter" className={css.secao} aria-labelledby="newsletter-t">
       <h2 id="newsletter-t">Editais, histórias e convites, no seu e-mail</h2>
+      <p className={css.chamadas}>
+        A inscrição nos projetos da Maturarte acontece por chamadas públicas. Elas são divulgadas aqui na newsletter e no{" "}
+        <a className="lk" href={INSTAGRAM.url} target="_blank" rel="noopener noreferrer">
+          Instagram<span className="sr"> (abre em outra aba)</span>
+        </a>
+        .
+      </p>
       <FormularioDaNewsletter />
       <footer className={css.rodape}>
         <LogoSemMancha />

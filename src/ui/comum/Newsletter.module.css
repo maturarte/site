@@ -4,6 +4,13 @@
   padding-bottom: 104px;
 }
 
+/* Inscrição em projetos não acontece no site (pedido do questionário): avisa por onde ela vem. */
+.chamadas {
+  max-width: 34em;
+  margin-top: 20px;
+  font-size: 20px;
+}
+
 .form {
   display: grid;
   grid-template-columns: 1fr 1fr;
