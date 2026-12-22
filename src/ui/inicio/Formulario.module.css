@@ -127,24 +127,109 @@
   align-self: start;
 }
 
-.lado ul {
+/* Outros caminhos: cada canal numa linha, com o mesmo desenho do rodapé, em tamanho de conversa. */
+.outros {
+  border-top: 2px solid var(--tinta);
+  padding-top: 18px;
+}
+
+.outrosTitulo {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.outros ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.lado li {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 10px;
+.outros li + li {
+  border-top: 1px solid #d6d6d6;
 }
 
-.lado a {
-  min-height: 44px;
-  display: inline-flex;
+.via {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 20px;
   align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.bolinha {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tinta);
+  color: var(--amarelo);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.45s var(--calma);
+}
+
+.bolinha svg {
+  width: 20px;
+  height: 20px;
+}
+
+.viaTexto {
+  display: grid;
+  gap: 2px;
+}
+
+.viaNome {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 0.3s;
+}
+
+.viaDetalhe {
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--apoio);
+  overflow-wrap: break-word;
+}
+
+.viaSeta {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.45s var(--calma);
+}
+
+.via:hover .bolinha,
+.via:focus-visible .bolinha {
+  background: var(--rosa);
+  color: #fff;
+  transform: rotate(-8deg);
+}
+
+.via:hover .viaNome,
+.via:focus-visible .viaNome {
+  text-decoration-color: currentColor;
+}
+
+.via:hover .viaSeta,
+.via:focus-visible .viaSeta {
+  transform: translate(3px, -3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bolinha,
+  .viaSeta {
+    transition: none;
+  }
 }
 
 .legenda {

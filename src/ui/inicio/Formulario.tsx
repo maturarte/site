@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { EMAIL_DE_CONTATO, FORMULARIO, INSTAGRAM, WHATSAPP } from "@/config/publico";
+import { FORMULARIO } from "@/config/publico";
 import { LIMITES, VAZIO_NO_ENVIO } from "@/dominio/contato";
 import { emailValido } from "@/dominio/email";
 import { FAIXAS, faixaDaIdade, type Faixa } from "@/dominio/idade";
 import { ERROS, type CampoObrigatorio } from "@/dominio/mensagens";
 import { ehPerfil, falaDeProjeto, falaPorOrganizacao, PERFIL_POR_EXTENSO, PERFIS, type Perfil } from "@/dominio/perfil";
 import { formatarTelefone, telefoneValido } from "@/dominio/telefone";
-import { linkDoWhatsApp } from "@/dominio/whatsapp";
+import { canais } from "@/ui/comum/canais";
+import { IconeSaida } from "@/ui/comum/icones";
 import { usePonte } from "@/ui/comum/Ponte";
 import { enviarContato } from "./enviarContato";
 import { Selo } from "@/ui/gravura/Selo";
@@ -238,33 +239,23 @@ export function Formulario() {
               </p>
             </div>
             <div className={css.outros}>
-              <p>Se preferir, fale por outro caminho:</p>
-              <ul>
-                <li>
-                  {WHATSAPP ? (
-                    <a href={linkDoWhatsApp(WHATSAPP, "Olá! Prefiro conversar por aqui.")} target="_blank" rel="noopener noreferrer">
-                      WhatsApp {formatarTelefone(WHATSAPP)}
+              <p id="outros-t" className={css.outrosTitulo}>
+                Prefere outro caminho?
+              </p>
+              <ul aria-labelledby="outros-t">
+                {canais({ ordem: ["whatsapp", "email", "instagram"], mensagem: "Olá! Prefiro conversar por aqui." }).map((c) => (
+                  <li key={c.chave}>
+                    <a className={css.via} href={c.href} {...(c.fora ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                      <span className={css.bolinha}>{c.icone}</span>
+                      <span className={css.viaTexto}>
+                        <span className={css.viaNome}>{c.nome}</span>
+                        <span className={css.viaDetalhe}>{c.detalhe}</span>
+                      </span>
+                      {c.fora && <span className="sr">(abre em outra aba)</span>}
+                      <IconeSaida className={css.viaSeta} />
                     </a>
-                  ) : (
-                    <>
-                      WhatsApp <span className="dica">número a confirmar</span>
-                    </>
-                  )}
-                </li>
-                <li>
-                  {EMAIL_DE_CONTATO ? (
-                    <a href={`mailto:${EMAIL_DE_CONTATO}`}>{EMAIL_DE_CONTATO}</a>
-                  ) : (
-                    <>
-                      E-mail <span className="dica">endereço a confirmar</span>
-                    </>
-                  )}
-                </li>
-                <li>
-                  <a href={INSTAGRAM.url} rel="noopener noreferrer">
-                    Instagram {INSTAGRAM.nome}
-                  </a>
-                </li>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

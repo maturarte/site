@@ -1,9 +1,8 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { CNPJ, EMAIL_DE_CONTATO, INSTAGRAM, SUBSTACK, WHATSAPP } from "@/config/publico";
-import { formatarTelefone } from "@/dominio/telefone";
+import { CNPJ } from "@/config/publico";
+import { canais } from "./canais";
 import { FormularioDaNewsletter } from "./FormularioDaNewsletter";
-import { IconeEmail, IconeInstagram, IconeSaida, IconeSubstack, IconeTopo, IconeWhatsApp } from "./icones";
+import { IconeSaida, IconeTopo } from "./icones";
 import { LogoSemMancha } from "./Logo";
 import css from "./Newsletter.module.css";
 
@@ -16,30 +15,6 @@ const SECOES = [
   { href: "/#leituras", nome: "Conteúdos" },
   { href: "/#contato", nome: "Contato" },
 ] as const;
-
-type Canal = { href: string; nome: string; detalhe: ReactNode; icone: ReactNode; fora: boolean };
-
-/** E-mail longo quebra depois do @, nunca no meio do domínio. */
-const comQuebra = (email: string) => {
-  const [usuario, dominio] = email.split("@");
-  return (
-    <>
-      {usuario}@<wbr />
-      {dominio}
-    </>
-  );
-};
-
-/** Só entra o que está configurado: nada de "a confirmar" no rodapé. */
-function canais(): Canal[] {
-  const whatsapp = WHATSAPP ? formatarTelefone(WHATSAPP) : null;
-  return [
-    { href: INSTAGRAM.url, nome: "Instagram", detalhe: INSTAGRAM.nome, icone: <IconeInstagram />, fora: true },
-    ...(SUBSTACK ? [{ href: SUBSTACK, nome: "Substack", detalhe: new URL(SUBSTACK).host, icone: <IconeSubstack />, fora: true }] : []),
-    ...(WHATSAPP && whatsapp ? [{ href: `https://wa.me/${WHATSAPP}`, nome: "WhatsApp", detalhe: whatsapp, icone: <IconeWhatsApp />, fora: true }] : []),
-    ...(EMAIL_DE_CONTATO ? [{ href: `mailto:${EMAIL_DE_CONTATO}`, nome: "E-mail", detalhe: comQuebra(EMAIL_DE_CONTATO), icone: <IconeEmail />, fora: false }] : []),
-  ];
-}
 
 /** Fecho de todas as páginas: newsletter em amarelo e o rodapé. */
 export function Newsletter() {
@@ -70,8 +45,8 @@ export function Newsletter() {
               Fale com a gente e acompanhe
             </p>
             <ul className={css.canais} aria-labelledby="rodape-canais">
-              {canais().map((c) => (
-                <li key={c.nome}>
+              {canais({ ordem: ["instagram", "substack", "whatsapp", "email"] }).map((c) => (
+                <li key={c.chave}>
                   <a className={css.canal} href={c.href} {...(c.fora ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                     <span className={css.circulo}>{c.icone}</span>
                     <span className={css.nome}>{c.nome}</span>
