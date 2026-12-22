@@ -215,7 +215,7 @@ describe("leituras", () => {
   });
 
   it("mostra só as visíveis, na ordem da equipe", () => {
-    const l = (id: string, ordem: number, visivel = true): Leitura => ({ id, titulo: id, link: "https://x.substack.com/p/" + id, capa: null, visivel, ordem });
+    const l = (id: string, ordem: number, visivel = true): Leitura => ({ id, titulo: id, link: "https://x.substack.com/p/" + id, capa: null, data: null, visivel, ordem });
     expect(visiveisEmOrdem([l("c", 3), l("a", 1), l("b", 2, false)]).map((x) => x.id)).toEqual(["a", "c"]);
   });
 });

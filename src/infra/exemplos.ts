@@ -20,6 +20,7 @@ export const LEITURAS_DE_EXEMPLO: Leitura[] = TITULOS.map(([titulo, capa], i) =>
   titulo,
   link: `https://substack.com/exemplo-${i + 1}`,
   capa: capa ? `/exemplos/capa-${capa}.svg` : null,
+  data: null,
   visivel: true,
   ordem: i + 1,
 }));

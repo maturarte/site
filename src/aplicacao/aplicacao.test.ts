@@ -86,7 +86,7 @@ describe("newsletter", () => {
 
 describe("leituras", () => {
   it("devolve só as visíveis, em ordem", async () => {
-    const l = (id: string, ordem: number, visivel: boolean) => ({ id, titulo: id, link: "https://m.substack.com/p/" + id, capa: null, visivel, ordem });
+    const l = (id: string, ordem: number, visivel: boolean) => ({ id, titulo: id, link: "https://m.substack.com/p/" + id, capa: null, data: null, visivel, ordem });
     const repositorio = { todas: async () => [l("b", 2, true), l("x", 0, false), l("a", 1, true)] };
     expect((await listarLeituras(repositorio)).map((x) => x.id)).toEqual(["a", "b"]);
   });

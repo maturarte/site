@@ -21,8 +21,9 @@
 [functions]
   node_bundler = "esbuild"
 
-# Limite geral opcional: 300 pedidos por minuto por IP no site todo. Desativado por padrão;
-# ao ativar, validar em uma prévia que as rotas do Next continuam respondendo (docs/implantacao.md).
+# Limite geral opcional: 300 pedidos por minuto por IP no site todo. Desativado por padrão.
+# O plano grátis aceita duas regras, já usadas pela API e pela entrada do painel (netlify/edge-functions);
+# esta só cabe num plano pago. Ao ativar, validar em uma prévia que as rotas do Next continuam respondendo.
 # [[redirects]]
 #   from = "/*"
 #   to = "/:splat"

@@ -39,10 +39,15 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,
+  experimental: {
+    // A capa enviada pelo painel pode ter até 2 MB; o resto do formulário cabe com folga.
+    serverActions: { bodySizeLimit: "3mb" },
+  },
   async headers() {
     return [
       { source: "/:caminho*", headers: cabecalhosDeSeguranca },
-      { source: "/painel/:caminho*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/painel", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
+      { source: "/painel/:caminho*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
       { source: "/api/:caminho*", headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Robots-Tag", value: "noindex" }] },
     ];
   },

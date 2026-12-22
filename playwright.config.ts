@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { AMBIENTE_DE_TESTE } from "./testes/e2e/ambiente";
 
 const PORTA = 3100;
 // Em ambientes que já têm um Chromium instalado, aponte para ele (ex.: PW_CHROMIUM=/opt/pw-browsers/chromium).
@@ -27,5 +28,6 @@ export default defineConfig({
     url: `http://localhost:${PORTA}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: { ...(process.env as Record<string, string>), ...AMBIENTE_DE_TESTE },
   },
 });

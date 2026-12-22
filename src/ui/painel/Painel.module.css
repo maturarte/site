@@ -1,0 +1,629 @@
+/* Painel da equipe: fundo cinza claro, cartões brancos, campos grandes e alvos de toque de 40 px ou mais. */
+.painel {
+  min-height: 100dvh;
+  background: #f4f4f2;
+  color: var(--tinta);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.painel section {
+  padding: 0;
+  z-index: auto;
+}
+
+.painel h1 {
+  font-size: clamp(32px, 4vw, 40px);
+  line-height: 1.1;
+}
+
+.painel h2 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* Entrada */
+.centro {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+}
+
+.cartao {
+  width: min(100%, 460px);
+  background: #fff;
+  border-radius: 24px;
+  padding: clamp(28px, 5vw, 48px);
+  display: grid;
+  gap: 24px;
+}
+
+.cartao.largo {
+  width: min(100%, 640px);
+}
+
+.marca svg {
+  height: 40px;
+  width: auto;
+}
+
+.intro {
+  display: grid;
+  gap: 8px;
+}
+
+.intro p {
+  color: #5c5c5c;
+}
+
+.rodapeDoCartao {
+  font-size: 14px;
+  color: #5c5c5c;
+}
+
+/* Campos */
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.campo {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.campo input:not([type="checkbox"], [type="file"]) {
+  height: 52px;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 400;
+  font-size: 17px;
+  background: #fff;
+  color: inherit;
+  width: 100%;
+}
+
+.campo input[aria-invalid="true"] {
+  border-color: #b3124f;
+  box-shadow: 0 0 0 3px #fce8ef;
+}
+
+.campo input[type="file"] {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  padding-top: 10px;
+}
+
+.ajuda {
+  margin-top: -6px;
+  font-size: 14px;
+  color: #5c5c5c;
+}
+
+.erroDoCampo {
+  font-size: 14px;
+  font-weight: 600;
+  color: #b3124f;
+}
+
+.alerta {
+  font-size: 15px;
+  color: #b3124f;
+  background: #fce8ef;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.aviso {
+  font-size: 15px;
+  background: #f3f2d6;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.comBotao {
+  position: relative;
+  display: block;
+}
+
+.comBotao input {
+  padding-right: 56px !important;
+}
+
+.olho {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: inherit;
+}
+
+.linhaComBotao {
+  display: flex;
+  gap: 8px;
+}
+
+.duas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.marcar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+.marcar input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--tinta);
+}
+
+/* Botões */
+.botao,
+.botaoClaro,
+.botaoAmarelo,
+.botaoDeLado {
+  font: inherit;
+  font-weight: 700;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  gap: 8px;
+}
+
+.botao {
+  height: 56px;
+  border: 0;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 17px;
+  padding: 0 28px;
+}
+
+.botaoAmarelo {
+  height: 54px;
+  padding: 0 28px;
+  border: 0;
+  background: var(--amarelo);
+  color: var(--tinta);
+  font-size: 16px;
+}
+
+.botaoClaro {
+  height: 54px;
+  padding: 0 24px;
+  border: 2px solid var(--tinta);
+  background: #fff;
+  color: var(--tinta);
+  font-size: 16px;
+}
+
+.botaoDeLado {
+  height: 52px;
+  padding: 0 18px;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--tinta);
+  font-size: 15px;
+  flex: none;
+}
+
+.botao:disabled,
+.botaoAmarelo:disabled,
+.botaoDeLado:disabled {
+  opacity: 0.45;
+  cursor: progress;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Códigos gerados na configuração */
+.codigo {
+  display: grid;
+  gap: 8px;
+}
+
+.codigo code {
+  display: block;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  background: #f4f4f2;
+  border-radius: 10px;
+  padding: 12px 14px;
+  word-break: break-all;
+  user-select: all;
+}
+
+.passos {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+
+/* Topo do painel */
+.topo {
+  background: #fff;
+  border-bottom: 1px solid #e6e6e6;
+  min-height: 80px;
+  padding: 12px clamp(20px, 4vw, 48px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.topoMarca {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topoMarca svg {
+  height: 32px;
+  width: auto;
+}
+
+.selo {
+  background: var(--tinta);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.topoNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.topoNav a,
+.topoNav button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  cursor: pointer;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+}
+
+.topoNav a:hover,
+.topoNav button:hover {
+  color: #c8155f;
+}
+
+.sessao {
+  color: #5c5c5c;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+/* Lista e formulário lado a lado */
+.grade {
+  padding: 40px clamp(20px, 4vw, 48px) 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.colunaDaLista {
+  display: grid;
+  gap: 20px;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.item {
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 2px solid transparent;
+}
+
+.item.naInicio {
+  border-color: var(--amarelo);
+}
+
+.item.emEdicao {
+  border-color: var(--tinta);
+}
+
+.posicao {
+  width: 28px;
+  flex: none;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #5c5c5c;
+}
+
+.miniatura {
+  width: 112px;
+  height: 70px;
+  border-radius: 10px;
+  background: #cfcfcf;
+  flex: none;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  line-height: 1.2;
+  padding: 4px;
+  position: relative;
+}
+
+.miniatura img,
+.capa img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+
+.oculto .miniatura,
+.oculto .infoDoItem {
+  opacity: 0.55;
+}
+
+.infoDoItem {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.infoDoItem a {
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.infoDoItem a:hover {
+  text-decoration: underline 2px;
+}
+
+.infoDoItem span {
+  font-size: 14px;
+  color: #5c5c5c;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.botoes form {
+  display: contents;
+}
+
+.icone {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid #cfcfcf;
+  border-radius: 10px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  color: var(--tinta);
+}
+
+.icone:hover:not(:disabled) {
+  border-color: var(--tinta);
+}
+
+.icone:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.icone svg {
+  width: 18px;
+  height: 18px;
+}
+
+.confirmar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.confirmar button {
+  font: inherit;
+  height: 40px;
+  border-radius: 10px;
+  padding: 0 12px;
+  cursor: pointer;
+  border: 1.5px solid #cfcfcf;
+  background: #fff;
+}
+
+.confirmar .sim {
+  background: #b3124f;
+  border-color: #b3124f;
+  color: #fff;
+}
+
+.vazio {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px;
+  color: #5c5c5c;
+}
+
+.painel .colunaDoFormulario {
+  background: #fff;
+  border-radius: 24px;
+  padding: 32px;
+  display: grid;
+  gap: 18px;
+  position: sticky;
+  top: 24px;
+  scroll-margin-top: 24px;
+}
+
+.capa {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: #cfcfcf;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  padding: 16px;
+  position: relative;
+}
+
+/* Escolha de arquivo com cara de botão; o campo de verdade continua ali, acessível pelo teclado. */
+.arquivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.escolher {
+  height: 52px;
+  padding: 0 18px;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.escolher:focus-within {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.escolher input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.nomeDoArquivo {
+  font-size: 14px;
+  color: #5c5c5c;
+  overflow-wrap: anywhere;
+}
+
+.tirarCapa {
+  justify-self: start;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  color: inherit;
+}
+
+@media (max-width: 1100px) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .painel .colunaDoFormulario {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .item {
+    flex-wrap: wrap;
+  }
+
+  .miniatura {
+    width: 88px;
+    height: 56px;
+  }
+
+  .infoDoItem {
+    flex-basis: calc(100% - 150px);
+  }
+
+  .botoes {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 42px;
+  }
+
+  .duas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .painel .colunaDoFormulario {
+    padding: 22px;
+  }
+}

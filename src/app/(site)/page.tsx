@@ -9,7 +9,7 @@ import { Gota } from "@/ui/inicio/Gota";
 import { Manifesto } from "@/ui/inicio/Manifesto";
 import { Vozes } from "@/ui/inicio/Vozes";
 import { Leituras } from "@/ui/leituras/Leituras";
-import { leiturasDoSite } from "./dados";
+import { leiturasDoSite } from "@/app/dados";
 
 /** Dados estruturados da organização, para buscadores. Texto fixo, sem nada vindo de fora. */
 const ORGANIZACAO = {

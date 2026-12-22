@@ -1,4 +1,5 @@
 import type { Faixa } from "../dominio/idade";
+import type { TipoDeImagem } from "../dominio/imagem";
 import type { Leitura } from "../dominio/leitura";
 import type { Perfil } from "../dominio/perfil";
 
@@ -30,6 +31,39 @@ export interface ContadorDiario {
 
 export interface RepositorioDeLeituras {
   todas(): Promise<Leitura[]>;
+}
+
+/** A lista que o painel edita. A mudança é aplicada sobre a versão mais nova, para duas abas não se atropelarem. */
+export interface ArquivoDeLeituras extends RepositorioDeLeituras {
+  alterar(mudar: (atual: Leitura[]) => Leitura[]): Promise<Leitura[]>;
+}
+
+export type ImagemGuardada = { bytes: Uint8Array; tipo: TipoDeImagem };
+
+/** Capas enviadas pelo painel. O id é gerado aqui e vira o endereço /capas/<id>. */
+export interface GuardaDeCapas {
+  guardar(imagem: ImagemGuardada): Promise<string>;
+  ler(id: string): Promise<ImagemGuardada | null>;
+  apagar(id: string): Promise<void>;
+}
+
+/** Erros de senha por chave (o IP, já embaralhado), para a trava de tentativas. */
+export type RegistroDeFalhas = { falhas: number; desde: number };
+
+export interface Tentativas {
+  ler(chave: string): Promise<RegistroDeFalhas | null>;
+  gravar(chave: string, registro: RegistroDeFalhas): Promise<void>;
+  limpar(chave: string): Promise<void>;
+}
+
+export interface ConferenciaDeSenha {
+  conferir(senha: string): Promise<boolean>;
+}
+
+export type DadosDoSubstack = { titulo: string | null; capa: string | null; data: string | null };
+
+export interface FonteDoSubstack {
+  buscar(link: string): Promise<DadosDoSubstack>;
 }
 
 export interface Relogio {

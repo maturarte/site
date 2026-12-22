@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@netlify/blobs": "11.1.15",
+    "@node-rs/argon2": "2.2.2",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

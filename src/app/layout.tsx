@@ -1,12 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { SITE_URL } from "@/config/publico";
-import { BotaoWhatsApp } from "@/ui/comum/BotaoWhatsApp";
-import { Cabecalho } from "@/ui/comum/Cabecalho";
-import { Newsletter } from "@/ui/comum/Newsletter";
-import { Politica } from "@/ui/comum/Politica";
-import { PoliticaTexto } from "@/ui/comum/PoliticaTexto";
-import { ProvedorDaPonte } from "@/ui/comum/Ponte";
 import { texto, textoItalico, titulo } from "@/ui/fontes";
 import "@/ui/globais.css";
 
@@ -37,25 +31,11 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+/** Só o essencial: as páginas públicas ganham a moldura do site em (site)/layout.tsx; o painel tem a sua. */
 export default function Raiz({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" className={`${titulo.variable} ${texto.variable} ${textoItalico.variable}`}>
-      <body>
-        <ProvedorDaPonte>
-          <a className="pular" href="#conteudo" data-fora-do-menu>
-            Pular para o conteúdo
-          </a>
-          <Cabecalho />
-          <main id="conteudo">
-            {children}
-            <Newsletter />
-          </main>
-          <BotaoWhatsApp />
-          <Politica>
-            <PoliticaTexto />
-          </Politica>
-        </ProvedorDaPonte>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

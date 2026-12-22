@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IndiceDeTextos } from "@/ui/leituras/IndiceDeTextos";
-import { leiturasDoSite } from "../dados";
+import { leiturasDoSite } from "@/app/dados";
 import css from "./textos.module.css";
 
 export const metadata: Metadata = {

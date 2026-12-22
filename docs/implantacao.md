@@ -18,7 +18,7 @@ O plano Free tem 300 créditos por mês. Cada deploy de produção custa 15; pr�
 
 ### Limite geral (opcional)
 
-O `netlify.toml` traz, comentada, uma regra de limite de 300 pedidos por minuto por IP para o site todo. Para ativá-la, descomente o bloco e valide em uma prévia que as rotas do Next continuam respondendo normalmente.
+O plano Free aceita duas regras de limite, e as duas estão em uso: os envios da API (`netlify/edge-functions/limite.ts`) e as tentativas de senha do painel (`netlify/edge-functions/limite-painel.ts`). O `netlify.toml` traz, comentada, uma regra de 300 pedidos por minuto por IP para o site todo, que só cabe num plano pago. Para ativá-la, descomente o bloco e valide em uma prévia que as rotas do Next continuam respondendo normalmente.
 
 ## Variáveis de ambiente
 
@@ -35,8 +35,23 @@ As variáveis `NEXT_PUBLIC_*` entram no código durante o build. Variáveis do s
 | `MAILCHIMP_API_KEY` | Netlify, só produção | Chave da API do Mailchimp. Marque **Contains secret values** e preencha apenas o campo **Live app (Production)**, para que prévias e branches nunca escrevam na lista real |
 | `MAILCHIMP_LIST_ID` | Netlify, escopo de produção | ID do público (a API ainda chama o público de "list") |
 | `MAILCHIMP_LIMITE_DIARIO` | Netlify, escopo de produção | Opcional. Máximo de inscrições novas por dia (padrão 40) |
+| `ADMIN_PASSWORD_HASH` | Netlify, todos os contextos | Hash Argon2id da senha do painel. Marque **Contains secret values**. Veja [Painel dos textos](#painel-dos-textos) |
+| `SESSION_SECRET` | Netlify, todos os contextos | Segredo do cookie de sessão do painel, com 32 caracteres ou mais. Marque **Contains secret values** |
 
 Para desenvolvimento local, copie [`.env.example`](../.env.example) para `.env.local`.
+
+## Painel dos textos
+
+A senha do painel nunca fica guardada em texto: a Netlify guarda só o hash dela e um segredo de sessão.
+
+1. Abra `/painel/entrar` em um deploy sem as variáveis (uma prévia serve). A página pede a senha nova duas vezes, com 12 caracteres ou mais, e devolve os dois valores.
+2. Em **Project configuration > Environment variables** (na interface nova, **Manage > Keys and secrets**), crie `ADMIN_PASSWORD_HASH` e `SESSION_SECRET` com esses valores, marque **Contains secret values** e deixe o mesmo valor em todos os contextos, para que produção e prévias usem a mesma senha.
+3. Faça um novo deploy. Prévias de branch não gastam créditos.
+4. Entre em `/painel/entrar` com a senha escolhida.
+
+Para trocar a senha, apague as duas variáveis, faça um deploy de prévia e repita os passos. Na produção, a senha nova vale a partir do deploy de produção seguinte, e a troca encerra todas as sessões abertas. Para desenvolvimento local, o hash vai no `.env.local` com cada `$` escrito como `\$`.
+
+Cada contexto de deploy tem a própria lista de textos no Blobs. O que se cadastra numa prévia não aparece na produção.
 
 ## Mailchimp
 

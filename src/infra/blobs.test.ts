@@ -1,7 +1,7 @@
 import type { Store } from "@netlify/blobs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ContadorDiario } from "../aplicacao/portas";
-import { buscarComRegistro, contadorEmBlobs, contadorTolerante, fetchForaDoCacheDoNext, leiturasEmBlobs, situacaoDoBlobs } from "./blobs";
+import { arquivoDeLeiturasEmBlobs, buscarComRegistro, contadorEmBlobs, contadorTolerante, fetchForaDoCacheDoNext, leiturasEmBlobs, situacaoDoBlobs } from "./blobs";
 import { comPrazo } from "./prazo";
 
 /** Loja falsa com ETag, para testar a escrita condicional. */
@@ -60,7 +60,7 @@ describe("leituras em Blobs", () => {
   it("ignora o que estiver fora do formato", async () => {
     const boa = { id: "a", titulo: "Um texto", link: "https://maturarte.substack.com/p/um", capa: null, visivel: true, ordem: 1 };
     const { loja } = lojaFalsa({ lista: [boa, { id: "b", titulo: "", link: "javascript:alert(1)" }] });
-    expect(await leiturasEmBlobs(loja).todas()).toEqual([boa]);
+    expect(await leiturasEmBlobs(loja).todas()).toEqual([{ ...boa, data: null }]);
   });
 
   it("capa fora dos servidores do Substack some", async () => {
@@ -70,6 +70,20 @@ describe("leituras em Blobs", () => {
 
   it("loja vazia é lista vazia", async () => {
     expect(await leiturasEmBlobs(lojaFalsa().loja).todas()).toEqual([]);
+  });
+
+  it("o painel cria a lista e depois altera sobre a versão guardada", async () => {
+    const { loja, dados } = lojaFalsa();
+    const arquivo = arquivoDeLeiturasEmBlobs(loja);
+    const item = { id: "a", titulo: "Um texto", link: "https://maturarte.substack.com/p/um", capa: null, data: null, visivel: true, ordem: 1 };
+    await arquivo.alterar((atual) => [...atual, item]);
+    await arquivo.alterar((atual) => atual.map((l) => ({ ...l, visivel: false })));
+    expect(dados.get("lista")?.valor).toEqual([{ ...item, visivel: false }]);
+  });
+
+  it("desiste se a lista muda a cada tentativa", async () => {
+    const { loja } = lojaFalsa({ lista: [] }, 10);
+    await expect(arquivoDeLeiturasEmBlobs(loja, 2).alterar((atual) => atual)).rejects.toThrow(/várias vezes/);
   });
 });
 

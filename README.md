@@ -46,19 +46,20 @@ Em ambientes com Chromium já instalado, aponte o Playwright para ele com `PW_CH
 
 ```
 src/
-  dominio/        regras de negócio puras: perfis, faixas de idade, telefone, contato, newsletter, leituras
+  dominio/        regras de negócio puras: perfis, faixas de idade, telefone, contato, newsletter, leituras, painel, imagens
   aplicacao/      casos de uso e as portas (interfaces) de que eles dependem
-  infra/          implementações das portas: Mailchimp, Netlify Blobs, memória, ambiente
+  infra/          implementações das portas: Mailchimp, Netlify Blobs, memória, ambiente, senha, sessão, Substack
   config/         configuração pública (variáveis NEXT_PUBLIC_*)
   ui/
-    comum/        cabeçalho, rodapé, newsletter, política de privacidade, botão de WhatsApp
+    comum/        moldura do site: cabeçalho, rodapé, newsletter, política de privacidade, botão de WhatsApp
     inicio/       seções da página inicial e formulário de contato
     leituras/     cards e índice dos textos do Substack
+    painel/       telas do painel dos textos
     gravura/      geometria das ilustrações (funções puras, testadas)
     fontes/       fontes locais e respectivas licenças
-  app/            rotas do Next: páginas, API da newsletter, sitemap e robots
+  app/            rotas do Next: (site) com as páginas públicas, painel, capas enviadas, API, sitemap e robots
 netlify/
-  edge-functions/ limite de pedidos por IP nas rotas da API
+  edge-functions/ limite de pedidos por IP na API e na entrada do painel
 public/           arquivos estáticos e declaração do formulário para o Netlify Forms
 testes/e2e/       testes de ponta a ponta
 docs/             arquitetura e implantação
@@ -67,7 +68,7 @@ docs/             arquitetura e implantação
 ## Documentação
 
 - [Arquitetura](docs/arquitetura.md): camadas, fluxos de dados, segurança, cache e testes.
-- [Implantação](docs/implantacao.md): Netlify, Mailchimp, variáveis de ambiente e domínio.
+- [Implantação](docs/implantacao.md): Netlify, painel dos textos, Mailchimp, variáveis de ambiente e domínio.
 
 ## Qualidade
 

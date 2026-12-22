@@ -39,12 +39,23 @@ Regras conferidas pelo ESLint:
 ### Leituras do Substack
 
 1. As leituras ficam no Netlify Blobs, numa loja por contexto de deploy (`leituras-production`, `leituras-deploy-preview` e assim por diante), para que prévias não alterem a produção.
-2. A página lê com consistência eventual, pelo cache da borda; o contador usa consistência forte.
+2. A leitura usa consistência forte: o resultado fica dias em cache, então precisa sair sempre da versão mais nova.
 3. `listarLeituras` devolve só as visíveis, na ordem definida.
-4. `src/app/dados.ts` guarda o resultado em cache (`'use cache'` com `cacheLife('days')`) sob a marca `leituras`, que pode ser renovada sem novo deploy.
+4. `src/app/dados.ts` guarda o resultado em cache (`'use cache'` com `cacheLife('days')`) sob a marca `leituras`. Cada alteração do painel renova essa marca (`updateTag`), sem novo deploy.
 5. Fora de produção, sem dados cadastrados, o site mostra leituras de exemplo (`src/infra/exemplos.ts`).
 
-Links e capas só são aceitos em `https` e de endereços do Substack. As capas são exibidas em preto e branco.
+Links e capas só são aceitos em `https` e de endereços do Substack. Sem `NEXT_PUBLIC_SUBSTACK`, vale qualquer `*.substack.com`; com ela, só aquele endereço. As capas são exibidas em preto e branco.
+
+### Painel dos textos
+
+O painel (`/painel`) cadastra, edita, ordena, oculta e exclui as leituras. As rotas ficam fora do grupo `(site)`, sem cabeçalho e rodapé do site, com `noindex` e `Cache-Control: no-store`.
+
+1. **Entrada** (`/painel/entrar`): uma senha única, conferida contra o hash Argon2id de `ADMIN_PASSWORD_HASH` (`@node-rs/argon2`). Sem as variáveis, a página mostra como gerá-las a partir da senha escolhida.
+2. **Sessão:** cookie `__Host-maturarte-painel` (`HttpOnly`, `Secure`, `SameSite=Strict`), selado com AES-256-GCM a partir de `SESSION_SECRET`, válido por 8 horas. O conteúdo inclui uma marca do hash da senha: trocar a senha encerra todas as sessões.
+3. **Tentativas:** 5 senhas erradas em 15 minutos por visitante (IP com hash) pausam a entrada, registradas no Blobs (`painel`). A borda soma uma segunda regra, de 10 envios por minuto por IP (`netlify/edge-functions/limite-painel.ts`).
+4. **Ações** (`src/app/painel/acoes.ts`): cada Server Action confere a sessão antes de agir, valida a entrada no domínio (`src/dominio/painel.ts`) e registra uma linha de auditoria no log. A gravação é condicional (ETag do Blobs), com novas tentativas se a lista mudar no meio.
+5. **Buscar dados:** a partir do link, o servidor lê a página do Substack (sem seguir redirecionamentos, até 512 KB e com prazo) e preenche título, data e capa pelas meta tags `og:`.
+6. **Capas enviadas:** JPG, PNG ou WebP de até 2 MB, com o tipo conferido pelos primeiros bytes do arquivo. Ficam no Blobs (`capas`) e são servidas em `/capas/<id>` com cache imutável, `nosniff` e CSP `sandbox`. Trocar ou excluir o texto apaga a capa antiga.
 
 ## Segurança
 
@@ -67,5 +78,7 @@ Links e capas só são aceitos em `https` e de endereços do Substack. As capas 
 
 | Tipo | Onde | Cobre |
 | --- | --- | --- |
-| Unidade | `src/**/*.test.ts` | Regras do domínio, casos de uso, adaptadores (Mailchimp e Blobs) e geometria das ilustrações |
-| Ponta a ponta | `testes/e2e` | Página inicial, formulários, menu do celular, índice de textos e acessibilidade, em 1440×900 e Pixel 7 |
+| Unidade | `src/**/*.test.ts` | Regras do domínio, casos de uso, painel (senha, sessão, leitura do Substack), adaptadores (Mailchimp e Blobs) e geometria das ilustrações |
+| Ponta a ponta | `testes/e2e` | Página inicial, formulários, menu do celular, índice de textos, painel e acessibilidade, em 1440×900 e Pixel 7 |
+
+Os testes de ponta a ponta sobem o servidor com uma senha e um segredo só de teste (`testes/e2e/ambiente.ts`).

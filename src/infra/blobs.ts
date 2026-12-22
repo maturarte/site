@@ -1,5 +1,7 @@
 import { getStore, type Store } from "@netlify/blobs";
-import type { ContadorDiario, RepositorioDeLeituras } from "../aplicacao/portas";
+import { randomBytes } from "node:crypto";
+import type { ArquivoDeLeituras, ContadorDiario, GuardaDeCapas, RegistroDeFalhas, RepositorioDeLeituras, Tentativas } from "../aplicacao/portas";
+import { tipoDaImagem } from "../dominio/imagem";
 import { capaAceita, esquemaLeitura, type Leitura } from "../dominio/leitura";
 import { nomeDaLoja } from "./contexto";
 import { comPrazo } from "./prazo";
@@ -113,22 +115,115 @@ export function contadorTolerante(contador: ContadorDiario, prazoMs = 3000): Con
 
 const CHAVE_DAS_LEITURAS = "lista";
 
+/** Confere cada item guardado: o que estiver fora do formato fica de fora. Capa de outro endereço some. */
+function lerLista(guardadas: unknown): Leitura[] {
+  if (!Array.isArray(guardadas)) return [];
+  return guardadas.flatMap((item) => {
+    const lido = esquemaLeitura.safeParse(item);
+    if (!lido.success) {
+      console.warn("Leitura guardada fora do formato foi ignorada.");
+      return [];
+    }
+    // A política de conteúdo também bloquearia uma capa de fora.
+    const { capa } = lido.data;
+    return [{ ...lido.data, capa: capa && capaAceita(capa) ? capa : null }];
+  });
+}
+
 /** As leituras ficam num só registro, para que ordem e visibilidade mudem juntas. */
 export function leiturasEmBlobs(loja: Store): RepositorioDeLeituras {
   return {
     async todas(): Promise<Leitura[]> {
-      const guardadas: unknown = await loja.get(CHAVE_DAS_LEITURAS, { type: "json" });
-      if (!Array.isArray(guardadas)) return [];
-      return guardadas.flatMap((item) => {
-        const lido = esquemaLeitura.safeParse(item);
-        if (!lido.success) {
-          console.warn("Leitura guardada fora do formato foi ignorada.");
-          return [];
-        }
-        // Capa de outro endereço não aparece (a política de conteúdo também a bloquearia).
-        const { capa } = lido.data;
-        return [{ ...lido.data, capa: capa && capaAceita(capa) ? capa : null }];
-      });
+      return lerLista(await loja.get(CHAVE_DAS_LEITURAS, { type: "json" }));
+    },
+  };
+}
+
+/**
+ * A lista que o painel edita, sempre lida na versão mais nova.
+ * A gravação só vale se ninguém gravou no meio do caminho (ETag); se alguém gravou, a mudança é refeita sobre a lista nova.
+ */
+export function arquivoDeLeiturasEmBlobs(loja: Store, tentativas = 4): ArquivoDeLeituras {
+  return {
+    async todas() {
+      return lerLista(await loja.get(CHAVE_DAS_LEITURAS, { type: "json", consistency: "strong" }));
+    },
+    async alterar(mudar) {
+      for (let i = 0; i < tentativas; i++) {
+        const atual = await loja.getWithMetadata(CHAVE_DAS_LEITURAS, { type: "json", consistency: "strong" });
+        const nova = mudar(lerLista(atual?.data));
+        const gravou = atual?.etag
+          ? await loja.setJSON(CHAVE_DAS_LEITURAS, nova, { onlyIfMatch: atual.etag })
+          : await loja.setJSON(CHAVE_DAS_LEITURAS, nova, { onlyIfNew: true });
+        if (gravou.modified) return nova;
+      }
+      throw new Error("A lista mudou várias vezes seguidas. Tente de novo.");
+    },
+  };
+}
+
+/** Capas enviadas pelo painel. O tipo é conferido de novo na leitura, pelos bytes. */
+export function capasEmBlobs(loja: Store): GuardaDeCapas {
+  return {
+    async guardar({ bytes, tipo }) {
+      const id = randomBytes(16).toString("hex");
+      const copia = bytes.slice().buffer as ArrayBuffer;
+      await loja.set(id, copia, { metadata: { tipo } });
+      return id;
+    },
+    async ler(id) {
+      if (!/^[a-f0-9]{32}$/.test(id)) return null;
+      const guardada = await loja.getWithMetadata(id, { type: "arrayBuffer" });
+      if (!guardada?.data) return null;
+      const bytes = new Uint8Array(guardada.data);
+      const tipo = tipoDaImagem(bytes);
+      return tipo ? { bytes, tipo } : null;
+    },
+    async apagar(id) {
+      if (/^[a-f0-9]{32}$/.test(id)) await loja.delete(id);
+    },
+  };
+}
+
+/** Erros de senha por IP embaralhado. Registros velhos vencem sozinhos pela janela de 15 minutos. */
+export function tentativasEmBlobs(loja: Store): Tentativas {
+  const nome = (chave: string) => `entrada/${chave}`;
+  return {
+    async ler(chave) {
+      const dado: unknown = await loja.get(nome(chave), { type: "json", consistency: "strong" });
+      if (!dado || typeof dado !== "object") return null;
+      const { falhas, desde } = dado as Partial<RegistroDeFalhas>;
+      return typeof falhas === "number" && typeof desde === "number" ? { falhas, desde } : null;
+    },
+    async gravar(chave, registro) {
+      await loja.setJSON(nome(chave), registro);
+    },
+    async limpar(chave) {
+      await loja.delete(nome(chave));
+    },
+  };
+}
+
+/**
+ * Se o Blobs falhar, a entrada não fica travada para a equipe: a trava some por um momento e o log avisa.
+ * Continuam valendo o limite por IP na borda e o custo do Argon2id em cada tentativa.
+ */
+export function tentativasTolerantes(tentativas: Tentativas, prazoMs = 3000): Tentativas {
+  const aviso = (erro: unknown) => console.error(`Painel: trava de tentativas indisponível. ${erro instanceof Error ? erro.message : ""} (${situacaoDoBlobs()})`);
+  return {
+    async ler(chave) {
+      try {
+        return await comPrazo(tentativas.ler(chave), prazoMs, "Trava de tentativas");
+      } catch (erro) {
+        aviso(erro);
+        return null;
+      }
+    },
+    async gravar(chave, registro) {
+      await comPrazo(tentativas.gravar(chave, registro), prazoMs, "Trava de tentativas").catch(aviso);
+    },
+    async limpar(chave) {
+      await comPrazo(tentativas.limpar(chave), prazoMs, "Trava de tentativas").catch(aviso);
     },
   };
 }
